@@ -302,8 +302,41 @@
       pointer-events: none;
     }
 
-    .kiosk-screen.layout-locked .resize-handle {
+    .kiosk-screen.layout-locked .resize-handle,
+    .kiosk-screen.layout-locked .banner-edit-toolbar {
       display: none !important;
+    }
+
+    .banner-edit-toolbar {
+      position: absolute;
+      top: -38px;
+      right: 8px;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      background: rgba(255, 255, 255, 0.96);
+      border: 1px solid rgba(99, 102, 241, 0.35);
+      border-radius: 999px;
+      padding: 4px 8px;
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.12);
+      z-index: 12;
+    }
+
+    .banner-tool-btn {
+      border: none;
+      background: transparent;
+      color: var(--ink);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 3px 8px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: background-color 0.15s ease, color 0.15s ease;
+    }
+
+    .banner-tool-btn:hover {
+      background: #e0e7ff;
+      color: var(--kiosk-accent);
     }
 
     .kiosk-slide {
@@ -1321,9 +1354,14 @@
     <div id="kioskSlide1" class="kiosk-slide">
       <header class="kiosk-header">
         <div class="kiosk-highlight-badge kiosk-movable" data-pos-key="pos_badge1">บริการไม่หยุดพักเที่ยง</div>
-        <div class="kiosk-banner kiosk-movable" data-pos-key="pos_banner1">
+        <div id="kioskBanner1" class="kiosk-banner kiosk-resizable-card kiosk-movable" data-card-key="banner1" data-pos-key="pos_banner1">
+          <div class="banner-edit-toolbar" aria-label="เครื่องมือแก้ไขข้อความหัวข้อ">
+            <button type="button" id="bannerFontDecBtn" class="banner-tool-btn" title="ลดขนาดตัวอักษร">A-</button>
+            <button type="button" id="bannerFontIncBtn" class="banner-tool-btn" title="เพิ่มขนาดตัวอักษร">A+</button>
+            <button type="button" id="openBannerEditBtn" class="banner-tool-btn" title="แก้ไขข้อความและขนาดตัวอักษร">✎ แก้ไข</button>
+          </div>
           <span class="kiosk-dot" aria-hidden="true"></span>
-          <h1>เจ้าหน้าที่ให้บริการช่วงเวลา 12.00 - 12.59</h1>
+          <h1 id="kioskBannerText">เจ้าหน้าที่ให้บริการช่วงเวลา 12.00 - 12.59</h1>
         </div>
       </header>
       <main class="kiosk-main" id="kioskStaffContainer"></main>
@@ -1606,6 +1644,34 @@
     </div>
   </div>
 
+  <!-- ==================== MODAL: EDIT BANNER TEXT & FONT SIZE ==================== -->
+  <div id="bannerEditModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="bannerEditModalTitle">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 id="bannerEditModalTitle">แก้ไขข้อความและขนาดตัวอักษร</h3>
+        <button type="button" id="closeBannerEditModalBtn" class="btn btn-ghost" aria-label="ปิด">✕</button>
+      </div>
+      <form id="bannerEditForm" novalidate>
+        <div class="modal-body">
+          <div class="form-group">
+            <label for="bannerTextInput">ข้อความบนการ์ด *</label>
+            <input type="text" id="bannerTextInput" class="form-input" placeholder="เจ้าหน้าที่ให้บริการช่วงเวลา 12.00 - 12.59" required>
+            <div id="bannerTextError" class="form-error hidden">กรุณาระบุข้อความ</div>
+          </div>
+          <div class="form-group">
+            <label for="bannerFontSizeInput">ขนาดตัวอักษร (px)</label>
+            <input type="number" id="bannerFontSizeInput" class="form-input" min="16" max="96" step="1" placeholder="ค่าเริ่มต้นอัตโนมัติ (เว้นว่างเพื่อใช้ค่าเริ่มต้น)">
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" id="resetBannerStyleBtn" class="btn btn-ghost" style="margin-right: auto;">คืนค่าเริ่มต้น</button>
+          <button type="button" id="cancelBannerEditModalBtn" class="btn btn-secondary">ยกเลิก</button>
+          <button type="submit" class="btn btn-primary">บันทึก</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <!-- ==================== MODAL: CONFIRM DELETE ==================== -->
   <div id="deleteModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="deleteModalTitle">
     <div class="modal">
@@ -1814,17 +1880,29 @@
         scheduleAutoPushToSheets();
       }
 
+      const DEFAULT_BANNER_TEXT = 'เจ้าหน้าที่ให้บริการช่วงเวลา 12.00 - 12.59';
+
+      function normalizeSettings(raw) {
+        const slideIntervalSec = (raw && typeof raw.slideIntervalSec === 'number' && raw.slideIntervalSec >= 3)
+          ? Math.min(300, Math.round(raw.slideIntervalSec))
+          : 10;
+        const bannerText = (raw && typeof raw.bannerText === 'string' && raw.bannerText.trim())
+          ? raw.bannerText.trim()
+          : DEFAULT_BANNER_TEXT;
+        const bannerFontSize = (raw && typeof raw.bannerFontSize === 'number' && raw.bannerFontSize >= 16 && raw.bannerFontSize <= 96)
+          ? Math.round(raw.bannerFontSize)
+          : null;
+        return { slideIntervalSec, bannerText, bannerFontSize };
+      }
+
       function loadSettingsState() {
         try {
           const raw = localStorage.getItem(SETTINGS_STORAGE_KEY);
           if (raw) {
-            const parsed = JSON.parse(raw);
-            if (parsed && typeof parsed.slideIntervalSec === 'number' && parsed.slideIntervalSec >= 3) {
-              return { slideIntervalSec: Math.min(300, Math.round(parsed.slideIntervalSec)) };
-            }
+            return normalizeSettings(JSON.parse(raw));
           }
         } catch (e) {}
-        return { slideIntervalSec: 10 };
+        return normalizeSettings({});
       }
 
       function saveSettingsState() {
@@ -1970,13 +2048,14 @@
       function applyCardSizeToEl(el, cardKey) {
         const sz = getSavedCardSize(cardKey);
         if (!sz) return;
+        const minH = cardKey === 'banner1' ? 56 : 140;
         if (typeof sz.width === 'number' && sz.width >= 200) {
           el.style.maxWidth = `${sz.width}px`;
           el.style.width = `min(94vw, ${sz.width}px)`;
           const photoFrame = el.querySelector('.kiosk-photo-frame');
           if (photoFrame) photoFrame.style.maxWidth = `${Math.round(sz.width * 0.72)}px`;
         }
-        if (typeof sz.height === 'number' && sz.height >= 140) {
+        if (typeof sz.height === 'number' && sz.height >= minH) {
           el.style.height = `${sz.height}px`;
           el.style.minHeight = `${sz.height}px`;
         }
@@ -2057,10 +2136,11 @@
                   next.width = Math.round(Math.max(200, Math.min(maxW, startW - dx * multX)));
                 }
 
+                const minH = cardKey === 'banner1' ? 56 : 140;
                 if (dir.includes('s')) {
-                  next.height = Math.round(Math.max(140, Math.min(maxH, startH + dy)));
+                  next.height = Math.round(Math.max(minH, Math.min(maxH, startH + dy)));
                 } else if (dir.includes('n')) {
-                  next.height = Math.round(Math.max(140, Math.min(maxH, startH - dy)));
+                  next.height = Math.round(Math.max(minH, Math.min(maxH, startH - dy)));
                 }
 
                 cardSizes[cardKey] = next;
@@ -3239,13 +3319,14 @@
           if (Array.isArray(parsed.externalScreens)) { externalScreens = parsed.externalScreens; saveExternalScreensState(); }
           if (parsed.cardSizes && typeof parsed.cardSizes === 'object') { cardSizes = parsed.cardSizes; saveCardSizesState(); }
           if (parsed.cardPositions && typeof parsed.cardPositions === 'object') { cardPositions = parsed.cardPositions; savePositionsState(); }
-          if (parsed.settings && typeof parsed.settings.slideIntervalSec === 'number') {
-            settings = { slideIntervalSec: Math.max(3, Math.min(300, Math.round(parsed.settings.slideIntervalSec))) };
+          if (parsed.settings && typeof parsed.settings === 'object') {
+            settings = normalizeSettings(parsed.settings);
             saveSettingsState();
           }
         } finally {
           isApplyingRemoteSync = false;
         }
+        applyBannerSettings();
         return true;
       }
 
@@ -3414,7 +3495,93 @@ function doPost(e) {
         }
       });
 
+      // ==================== BANNER TEXT & FONT SIZE EDITING ====================
+      const kioskBannerText = document.getElementById('kioskBannerText');
+      const bannerEditModal = document.getElementById('bannerEditModal');
+      const bannerEditForm = document.getElementById('bannerEditForm');
+      const bannerTextInput = document.getElementById('bannerTextInput');
+      const bannerFontSizeInput = document.getElementById('bannerFontSizeInput');
+      const bannerTextError = document.getElementById('bannerTextError');
+
+      function applyBannerSettings() {
+        kioskBannerText.textContent = settings.bannerText || DEFAULT_BANNER_TEXT;
+        if (typeof settings.bannerFontSize === 'number' && settings.bannerFontSize >= 16 && settings.bannerFontSize <= 96) {
+          kioskBannerText.style.fontSize = `${settings.bannerFontSize}px`;
+        } else {
+          kioskBannerText.style.fontSize = '';
+        }
+      }
+
+      function getCurrentBannerFontSize() {
+        if (typeof settings.bannerFontSize === 'number') return settings.bannerFontSize;
+        const computed = parseFloat(window.getComputedStyle(kioskBannerText).fontSize);
+        return isNaN(computed) ? 32 : Math.round(computed);
+      }
+
+      function openBannerEditModal() {
+        bannerTextError.classList.add('hidden');
+        bannerTextInput.value = settings.bannerText || DEFAULT_BANNER_TEXT;
+        bannerFontSizeInput.value = typeof settings.bannerFontSize === 'number' ? settings.bannerFontSize : '';
+        bannerEditModal.classList.remove('hidden');
+        bannerTextInput.focus();
+      }
+
+      function closeBannerEditModal() {
+        bannerEditModal.classList.add('hidden');
+      }
+
+      document.getElementById('bannerFontDecBtn').addEventListener('click', (e) => {
+        e.stopPropagation();
+        settings.bannerFontSize = Math.max(16, getCurrentBannerFontSize() - 2);
+        applyBannerSettings();
+        saveSettingsState();
+      });
+
+      document.getElementById('bannerFontIncBtn').addEventListener('click', (e) => {
+        e.stopPropagation();
+        settings.bannerFontSize = Math.min(96, getCurrentBannerFontSize() + 2);
+        applyBannerSettings();
+        saveSettingsState();
+      });
+
+      document.getElementById('openBannerEditBtn').addEventListener('click', (e) => {
+        e.stopPropagation();
+        openBannerEditModal();
+      });
+
+      document.getElementById('closeBannerEditModalBtn').addEventListener('click', closeBannerEditModal);
+      document.getElementById('cancelBannerEditModalBtn').addEventListener('click', closeBannerEditModal);
+
+      document.getElementById('resetBannerStyleBtn').addEventListener('click', () => {
+        settings.bannerText = DEFAULT_BANNER_TEXT;
+        settings.bannerFontSize = null;
+        applyBannerSettings();
+        saveSettingsState();
+        closeBannerEditModal();
+      });
+
+      bannerEditForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const text = bannerTextInput.value.trim();
+        if (!text) {
+          bannerTextError.classList.remove('hidden');
+          return;
+        }
+        bannerTextError.classList.add('hidden');
+        settings.bannerText = text;
+        const sizeVal = parseInt(bannerFontSizeInput.value, 10);
+        if (!isNaN(sizeVal) && sizeVal >= 16 && sizeVal <= 96) {
+          settings.bannerFontSize = sizeVal;
+        } else {
+          settings.bannerFontSize = null;
+        }
+        applyBannerSettings();
+        saveSettingsState();
+        closeBannerEditModal();
+      });
+
       // Init
+      applyBannerSettings();
       updateLockUi();
       bindCardResizeHandles(kioskView);
       bindMovableElements(kioskView);
