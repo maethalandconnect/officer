@@ -1,0 +1,2953 @@
+<!doctype html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ระบบหน้าจอตู้คีออส — เจ้าหน้าที่ให้บริการช่วงพักเที่ยง</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&family=Orbitron:wght@700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #f4f6f9;
+      --surface: #ffffff;
+      --surface-alt: #f8fafc;
+      --border: #e2e8f0;
+      --ink: #0f172a;
+      --muted: #64748b;
+      --brand: #0f4c81;
+      --brand-hover: #0c3d68;
+      --brand-ink: #ffffff;
+      --accent: #0284c7;
+      --accent-soft: #e0f2fe;
+      --danger: #dc2626;
+      --danger-soft: #fee2e2;
+      --radius: 12px;
+      --radius-sm: 8px;
+      --shadow: 0 1px 3px rgba(15, 23, 42, 0.08), 0 1px 2px rgba(15, 23, 42, 0.05);
+      --shadow-md: 0 8px 24px rgba(15, 23, 42, 0.12);
+      --font: "IBM Plex Sans Thai", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      --mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+
+      /* Kiosk pastel theme tokens */
+      --kiosk-bg: linear-gradient(160deg, #fce7f3 0%, #e0f2fe 48%, #ede9fe 100%);
+      --kiosk-surface: rgba(255, 255, 255, 0.84);
+      --kiosk-border: rgba(255, 255, 255, 0.92);
+      --kiosk-ink: #1e293b;
+      --kiosk-muted: #475569;
+      --kiosk-accent: #6366f1;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      font-family: var(--font);
+      color: var(--ink);
+      background: var(--bg);
+      line-height: 1.5;
+    }
+
+    button, input {
+      font-family: inherit;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 10px 16px;
+      border-radius: var(--radius-sm);
+      border: 1px solid transparent;
+      font-size: 14px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease, transform 0.1s ease;
+    }
+
+    .btn:active {
+      transform: translateY(1px);
+    }
+
+    .btn:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    .btn-primary {
+      background: var(--brand);
+      color: var(--brand-ink);
+    }
+
+    .btn-primary:hover {
+      background: var(--brand-hover);
+    }
+
+    .btn-secondary {
+      background: var(--surface);
+      color: var(--ink);
+      border-color: var(--border);
+    }
+
+    .btn-secondary:hover {
+      background: var(--surface-alt);
+      border-color: #cbd5e1;
+    }
+
+    .btn-danger {
+      background: var(--danger);
+      color: #ffffff;
+    }
+
+    .btn-danger:hover {
+      background: #b91c1c;
+    }
+
+    .btn-ghost {
+      background: transparent;
+      color: var(--muted);
+      border-color: transparent;
+      padding: 6px 10px;
+    }
+
+    .btn-ghost:hover {
+      background: var(--surface-alt);
+      color: var(--ink);
+    }
+
+    .btn-sm {
+      padding: 6px 12px;
+      font-size: 13px;
+    }
+
+    /* ==================== KIOSK VIEW (FRONT-END) ==================== */
+    .kiosk-screen {
+      min-height: 100vh;
+      width: 100%;
+      background: var(--kiosk-bg);
+      color: var(--kiosk-ink);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      align-items: center;
+      padding: 24px 20px 28px;
+      gap: 20px;
+      position: relative;
+    }
+
+    .kiosk-header {
+      width: 100%;
+      max-width: 960px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+      position: relative;
+    }
+
+    .kiosk-highlight-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 28px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, #4f46e5 0%, #0284c7 55%, #0ea5e9 100%);
+      color: #ffffff;
+      font-size: clamp(20px, 3.2vw, 32px);
+      font-weight: 700;
+      letter-spacing: 0.03em;
+      box-shadow: 0 10px 28px rgba(79, 70, 229, 0.32), 0 0 0 4px rgba(255, 255, 255, 0.7);
+      text-shadow: 0 1px 2px rgba(15, 23, 42, 0.18);
+    }
+
+    .kiosk-banner {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 16px;
+      background: var(--kiosk-surface);
+      border: 1px solid var(--kiosk-border);
+      padding: 20px 36px;
+      border-radius: 999px;
+      backdrop-filter: blur(14px);
+      box-shadow: 0 10px 30px rgba(99, 102, 241, 0.1);
+      text-align: center;
+    }
+
+    .kiosk-dot {
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: #10b981;
+      box-shadow: 0 0 12px rgba(16, 185, 129, 0.6);
+      flex-shrink: 0;
+    }
+
+    .kiosk-banner h1 {
+      margin: 0;
+      font-size: clamp(28px, 4.8vw, 48px);
+      font-weight: 700;
+      letter-spacing: 0.01em;
+      line-height: 1.25;
+      color: var(--kiosk-ink);
+    }
+
+    .kiosk-admin-btn {
+      position: fixed;
+      top: 16px;
+      right: 16px;
+      z-index: 10;
+      width: 38px;
+      height: 38px;
+      padding: 0;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(255, 255, 255, 0.72);
+      color: var(--kiosk-muted);
+      border: 1px solid rgba(148, 163, 184, 0.35);
+      border-radius: 50%;
+      cursor: pointer;
+      backdrop-filter: blur(8px);
+      transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease, transform 0.25s ease;
+    }
+
+    .kiosk-admin-btn svg {
+      width: 18px;
+      height: 18px;
+      display: block;
+    }
+
+    .kiosk-admin-btn:hover {
+      background: #ffffff;
+      color: var(--kiosk-ink);
+      border-color: var(--kiosk-accent);
+      transform: rotate(45deg);
+    }
+
+    .kiosk-admin-btn:focus-visible {
+      outline: 2px solid var(--kiosk-accent);
+      outline-offset: 2px;
+    }
+
+    .kiosk-slide {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 20px;
+      animation: kioskSlideFade 0.45s ease;
+    }
+
+    @keyframes kioskSlideFade {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .kiosk-highlight-badge.outstanding-badge {
+      background: linear-gradient(135deg, #f59e0b 0%, #ea580c 55%, #ec4899 100%);
+      box-shadow: 0 10px 28px rgba(234, 88, 12, 0.3), 0 0 0 4px rgba(255, 255, 255, 0.75);
+    }
+
+    .kiosk-score-pill {
+      margin-top: 10px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, #fef3c7 0%, #fde68a 100%);
+      border: 1px solid #fcd34d;
+      color: #92400e;
+      font-size: 14px;
+      font-weight: 700;
+    }
+
+    .kiosk-counter-pill {
+      margin-top: 8px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 14px;
+      border-radius: 999px;
+      background: #e0f2fe;
+      border: 1px solid #bae6fd;
+      color: #0369a1;
+      font-size: 14px;
+      font-weight: 600;
+    }
+
+    .kiosk-month-label {
+      margin: 4px 0 0;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--kiosk-muted);
+    }
+
+    .staff-preview-box {
+      padding: 12px 14px;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      font-size: 13px;
+      color: var(--muted);
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .staff-preview-box strong {
+      color: var(--ink);
+    }
+
+    .setting-bar {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+      padding: 16px 20px;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      margin-bottom: 24px;
+    }
+
+    .setting-bar-field {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .setting-bar-field label {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--ink);
+    }
+
+    .setting-bar-field input {
+      width: 96px;
+    }
+
+    .kiosk-main {
+      width: 100%;
+      max-width: 960px;
+      margin: 0 auto;
+      flex: 0 1 auto;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .kiosk-staff-grid {
+      width: 100%;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 20px;
+    }
+
+    @keyframes kioskCardFloat {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-6px); }
+    }
+
+    @keyframes kioskShimmer {
+      0% { transform: translateX(-140%) skewX(-20deg); }
+      45%, 100% { transform: translateX(240%) skewX(-20deg); }
+    }
+
+    .kiosk-staff-card {
+      position: relative;
+      background: linear-gradient(155deg, rgba(255, 255, 255, 0.94) 0%, rgba(248, 250, 252, 0.84) 100%);
+      border: 2px solid rgba(255, 255, 255, 0.95);
+      border-radius: 24px;
+      padding: 20px 24px;
+      width: 100%;
+      max-width: 320px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      backdrop-filter: blur(18px);
+      box-shadow:
+        0 20px 44px rgba(99, 102, 241, 0.18),
+        0 0 28px rgba(14, 165, 233, 0.14),
+        inset 0 1px 0 rgba(255, 255, 255, 0.9);
+      animation: kioskCardFloat 4.8s ease-in-out infinite;
+      transition: transform 0.3s ease, box-shadow 0.3s ease;
+      overflow: hidden;
+    }
+
+    .kiosk-staff-card::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: 24px;
+      padding: 2px;
+      background: linear-gradient(135deg, rgba(244, 114, 182, 0.65), rgba(99, 102, 241, 0.65), rgba(56, 189, 248, 0.65));
+      -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+      -webkit-mask-composite: xor;
+      mask-composite: exclude;
+      pointer-events: none;
+    }
+
+    .kiosk-staff-card:hover {
+      transform: translateY(-8px) scale(1.02);
+      box-shadow:
+        0 28px 56px rgba(99, 102, 241, 0.24),
+        0 0 36px rgba(244, 114, 182, 0.2);
+    }
+
+    .kiosk-photo-frame {
+      position: relative;
+      width: 100%;
+      max-width: 210px;
+      aspect-ratio: 3 / 4;
+      border-radius: 18px;
+      overflow: hidden;
+      background: linear-gradient(135deg, #e0e7ff 0%, #fce7f3 100%);
+      border: 3px solid #ffffff;
+      box-shadow: 0 10px 26px rgba(99, 102, 241, 0.2);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 14px;
+    }
+
+    .kiosk-photo-frame::after {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 45%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent 0%, rgba(255, 255, 255, 0.42) 50%, transparent 100%);
+      animation: kioskShimmer 5.5s ease-in-out infinite;
+      pointer-events: none;
+    }
+
+    .kiosk-photo-frame img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      transition: transform 0.45s ease;
+    }
+
+    .kiosk-staff-card:hover .kiosk-photo-frame img {
+      transform: scale(1.05);
+    }
+
+    .kiosk-resizable-card {
+      position: relative;
+    }
+
+    .kiosk-resizable-card.is-resizing {
+      animation: none !important;
+      transition: none !important;
+      user-select: none;
+    }
+
+    .kiosk-resizable-card.is-resizing iframe {
+      pointer-events: none;
+    }
+
+    .resize-handle {
+      position: absolute;
+      z-index: 5;
+      touch-action: none;
+      opacity: 0;
+      transition: opacity 0.15s ease, background-color 0.15s ease;
+    }
+
+    .kiosk-resizable-card:hover .resize-handle,
+    .kiosk-resizable-card.is-resizing .resize-handle {
+      opacity: 1;
+    }
+
+    /* Edges */
+    .resize-handle.n { top: 0; left: 16px; right: 16px; height: 10px; cursor: ns-resize; }
+    .resize-handle.s { bottom: 0; left: 16px; right: 16px; height: 10px; cursor: ns-resize; }
+    .resize-handle.e { right: 0; top: 16px; bottom: 16px; width: 10px; cursor: ew-resize; }
+    .resize-handle.w { left: 0; top: 16px; bottom: 16px; width: 10px; cursor: ew-resize; }
+
+    .resize-handle.n:hover, .resize-handle.s:hover,
+    .resize-handle.e:hover, .resize-handle.w:hover {
+      background: rgba(99, 102, 241, 0.22);
+    }
+
+    /* Corners */
+    .resize-handle.nw, .resize-handle.ne,
+    .resize-handle.sw, .resize-handle.se {
+      width: 18px;
+      height: 18px;
+      border-radius: 6px;
+      background: rgba(255, 255, 255, 0.92);
+      border: 1.5px solid rgba(99, 102, 241, 0.55);
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.12);
+    }
+
+    .resize-handle.nw { top: 4px; left: 4px; cursor: nwse-resize; }
+    .resize-handle.ne { top: 4px; right: 4px; cursor: nesw-resize; }
+    .resize-handle.sw { bottom: 4px; left: 4px; cursor: nesw-resize; }
+    .resize-handle.se { bottom: 4px; right: 4px; cursor: nwse-resize; }
+
+    .resize-handle.nw:hover, .resize-handle.ne:hover,
+    .resize-handle.sw:hover, .resize-handle.se:hover {
+      background: var(--kiosk-accent);
+      border-color: #ffffff;
+    }
+
+    .backup-textarea {
+      width: 100%;
+      min-height: 160px;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      font-family: var(--mono);
+      font-size: 12px;
+      color: var(--ink);
+      background: var(--surface-alt);
+      resize: vertical;
+    }
+
+    .backup-textarea:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.15);
+    }
+
+    .backup-status {
+      font-size: 13px;
+      color: var(--brand);
+      font-weight: 500;
+    }
+
+    .kiosk-external-frame-wrap {
+      width: 100%;
+      max-width: 1080px;
+      height: 52vh;
+      min-height: 360px;
+      background: var(--kiosk-surface);
+      border: 2px solid var(--kiosk-border);
+      border-radius: 24px;
+      overflow: hidden;
+      box-shadow: 0 20px 44px rgba(99, 102, 241, 0.16);
+      display: flex;
+      flex-direction: column;
+    }
+
+    .kiosk-external-iframe {
+      width: 100%;
+      flex: 1;
+      border: none;
+      background: #ffffff;
+    }
+
+    .kiosk-highlight-badge.external-badge {
+      background: linear-gradient(135deg, #0d9488 0%, #0284c7 55%, #4f46e5 100%);
+      box-shadow: 0 10px 28px rgba(13, 148, 136, 0.28), 0 0 0 4px rgba(255, 255, 255, 0.75);
+    }
+
+    .kiosk-photo-fallback {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      color: var(--kiosk-muted);
+      gap: 8px;
+      padding: 16px;
+    }
+
+    .kiosk-photo-fallback svg {
+      width: 52px;
+      height: 52px;
+      opacity: 0.65;
+    }
+
+    .kiosk-staff-name {
+      margin: 0 0 4px;
+      font-size: clamp(20px, 2.8vw, 25px);
+      font-weight: 700;
+      color: var(--kiosk-ink);
+      line-height: 1.25;
+    }
+
+    .kiosk-staff-position {
+      margin: 0;
+      font-size: clamp(14px, 2vw, 17px);
+      color: var(--kiosk-accent);
+      font-weight: 600;
+    }
+
+    .kiosk-empty {
+      background: var(--kiosk-surface);
+      border: 2px dashed rgba(99, 102, 241, 0.28);
+      border-radius: 22px;
+      padding: 28px 24px;
+      text-align: center;
+      max-width: 440px;
+      width: 100%;
+      backdrop-filter: blur(12px);
+    }
+
+    .kiosk-empty h2 {
+      margin: 0 0 8px;
+      font-size: 19px;
+      font-weight: 700;
+      color: var(--kiosk-ink);
+    }
+
+    .kiosk-empty p {
+      margin: 0 0 18px;
+      font-size: 14px;
+      color: var(--kiosk-muted);
+    }
+
+    .kiosk-footer {
+      width: 100%;
+      max-width: 960px;
+      margin: 0 auto;
+      flex: 1 0 46vh;
+      min-height: 46vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .digital-clock-box {
+      width: 100%;
+      min-height: 44vh;
+      background: var(--kiosk-surface);
+      border: 1px solid var(--kiosk-border);
+      border-radius: 30px;
+      padding: clamp(28px, 5vw, 48px) clamp(20px, 4vw, 48px);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      backdrop-filter: blur(16px);
+      box-shadow: 0 20px 50px rgba(99, 102, 241, 0.14), 0 4px 14px rgba(15, 23, 42, 0.05);
+    }
+
+    .digital-clock-time {
+      font-family: "Orbitron", var(--mono);
+      font-size: clamp(52px, 13.5vw, 144px);
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      font-variant-numeric: tabular-nums;
+      background: linear-gradient(135deg, #1e293b 0%, #4f46e5 55%, #0284c7 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      color: var(--kiosk-ink);
+      line-height: 1.05;
+    }
+
+    .digital-clock-date {
+      margin-top: 16px;
+      font-size: clamp(18px, 2.8vw, 28px);
+      color: var(--kiosk-muted);
+      font-weight: 600;
+    }
+
+    /* ==================== ADMIN VIEW (BACK-OFFICE) ==================== */
+    .admin-shell {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .admin-topbar {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+
+    .admin-topbar-inner {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 14px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .admin-brand {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .admin-brand h1 {
+      margin: 0;
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    .admin-brand span {
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .admin-nav-actions {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .tabs {
+      display: inline-flex;
+      background: var(--bg);
+      padding: 4px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+    }
+
+    .tab-btn {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      padding: 8px 16px;
+      border-radius: 7px;
+      font-size: 14px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background-color 0.15s ease, color 0.15s ease;
+    }
+
+    .tab-btn.active {
+      background: var(--surface);
+      color: var(--brand);
+      font-weight: 600;
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.08);
+    }
+
+    .tab-btn:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    .admin-container {
+      max-width: 1240px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 24px;
+      flex: 1;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 24px;
+    }
+
+    /* Calendar + Drag-and-Drop Layout */
+    .calendar-layout {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 24px;
+      align-items: start;
+    }
+
+    @media (min-width: 960px) {
+      .calendar-layout {
+        grid-template-columns: 300px 1fr;
+      }
+    }
+
+    .sidebar-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .sidebar-header h2 {
+      margin: 0;
+      font-size: 17px;
+      font-weight: 600;
+    }
+
+    .sidebar-hint {
+      margin: 0 0 16px;
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .draggable-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .staff-drag-card {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 10px 12px;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      cursor: grab;
+      user-select: none;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease;
+    }
+
+    .staff-drag-card:hover {
+      border-color: var(--accent);
+      background: #ffffff;
+      box-shadow: var(--shadow);
+    }
+
+    .staff-drag-card.dragging {
+      opacity: 0.5;
+      cursor: grabbing;
+    }
+
+    .staff-drag-card.selected {
+      border-color: var(--brand);
+      background: var(--accent-soft);
+    }
+
+    .avatar-sm {
+      width: 42px;
+      height: 42px;
+      border-radius: 8px;
+      object-fit: cover;
+      background: #e2e8f0;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--muted);
+      font-weight: 600;
+      font-size: 15px;
+      overflow: hidden;
+    }
+
+    .avatar-sm img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .staff-drag-info {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .staff-drag-name {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--ink);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .staff-drag-pos {
+      font-size: 12px;
+      color: var(--muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .drag-handle {
+      color: #94a3b8;
+      font-size: 16px;
+      flex-shrink: 0;
+    }
+
+    /* Calendar Controls & Grid */
+    .cal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+    }
+
+    .cal-title {
+      margin: 0;
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    .cal-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .cal-grid-wrap {
+      overflow-x: auto;
+    }
+
+    .cal-grid {
+      display: grid;
+      grid-template-columns: repeat(7, minmax(100px, 1fr));
+      border-top: 1px solid var(--border);
+      border-left: 1px solid var(--border);
+      border-radius: 8px;
+      overflow: hidden;
+    }
+
+    .cal-weekday {
+      background: var(--surface-alt);
+      padding: 10px 8px;
+      text-align: center;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--muted);
+      border-right: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .cal-cell {
+      min-height: 108px;
+      padding: 8px;
+      background: var(--surface);
+      border-right: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      transition: background-color 0.15s ease;
+    }
+
+    .cal-cell.other-month {
+      background: #f8fafc;
+      color: #94a3b8;
+    }
+
+    .cal-cell.today {
+      background: #f0f9ff;
+    }
+
+    .cal-cell.drag-over {
+      background: var(--accent-soft);
+      outline: 2px dashed var(--accent);
+      outline-offset: -2px;
+    }
+
+    .cal-day-num {
+      font-size: 13px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+    }
+
+    .cal-cell.today .cal-day-num {
+      background: var(--brand);
+      color: #ffffff;
+    }
+
+    .cal-assignments {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .cal-chip {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 4px;
+      background: var(--accent-soft);
+      color: #0369a1;
+      border: 1px solid #bae6fd;
+      border-radius: 6px;
+      padding: 4px 6px;
+      font-size: 12px;
+      font-weight: 500;
+    }
+
+    .cal-chip-name {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .cal-chip-remove {
+      border: none;
+      background: transparent;
+      color: #0369a1;
+      cursor: pointer;
+      padding: 0 2px;
+      font-size: 14px;
+      line-height: 1;
+      border-radius: 4px;
+      flex-shrink: 0;
+    }
+
+    .cal-chip-remove:hover {
+      background: #bae6fd;
+      color: #0c4a6e;
+    }
+
+    /* ==================== DATA TABLE ==================== */
+    .table-header-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 20px;
+      flex-wrap: wrap;
+    }
+
+    .table-header-bar h2 {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 700;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 14px;
+    }
+
+    thead th {
+      text-align: left;
+      padding: 12px 14px;
+      background: var(--surface-alt);
+      color: var(--muted);
+      font-weight: 600;
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+    }
+
+    tbody td {
+      padding: 14px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: middle;
+    }
+
+    tbody tr:hover {
+      background: var(--surface-alt);
+    }
+
+    .table-staff-cell {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .url-cell {
+      max-width: 240px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      color: var(--muted);
+      font-family: var(--mono);
+      font-size: 12px;
+    }
+
+    .date-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .date-tag {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 2px 8px;
+      font-size: 12px;
+      color: var(--ink);
+      white-space: nowrap;
+    }
+
+    .row-actions {
+      display: flex;
+      gap: 8px;
+      white-space: nowrap;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 40px 20px;
+      color: var(--muted);
+    }
+
+    .empty-state p {
+      margin: 0 0 16px;
+      font-size: 14px;
+    }
+
+    /* ==================== MODAL ==================== */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.55);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 50;
+    }
+
+    .modal {
+      background: var(--surface);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow-md);
+      width: 100%;
+      max-width: 480px;
+      overflow: hidden;
+    }
+
+    .modal-header {
+      padding: 18px 24px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .modal-header h3 {
+      margin: 0;
+      font-size: 17px;
+      font-weight: 700;
+    }
+
+    .modal-body {
+      padding: 20px 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .form-group label {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--ink);
+    }
+
+    .form-input {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      font-size: 14px;
+      color: var(--ink);
+      background: var(--surface);
+    }
+
+    .form-input:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.15);
+    }
+
+    .form-error {
+      font-size: 12px;
+      color: var(--danger);
+    }
+
+    .date-add-row {
+      display: flex;
+      gap: 8px;
+    }
+
+    .modal-date-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 4px;
+    }
+
+    .modal-date-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--accent-soft);
+      color: #0369a1;
+      padding: 4px 8px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 500;
+    }
+
+    .modal-date-chip button {
+      border: none;
+      background: transparent;
+      color: inherit;
+      cursor: pointer;
+      padding: 0;
+      font-size: 14px;
+      line-height: 1;
+    }
+
+    .modal-footer {
+      padding: 16px 24px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+      background: var(--surface-alt);
+    }
+  </style>
+<style data-link-removed-style>a[data-link-removed],a[href*="zPythonSafez"]:not([onclick]){pointer-events:none!important;cursor:default!important;opacity:.6}</style></head>
+<body>
+
+  <!-- ==================== FRONT-END: KIOSK SCREEN ==================== -->
+  <section id="kioskView" class="kiosk-screen" aria-label="หน้าจอตู้คีออส">
+    <button type="button" id="openAdminBtn" class="kiosk-admin-btn" aria-label="ระบบหลังบ้าน" title="ระบบหลังบ้าน">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <circle cx="12" cy="12" r="3"></circle>
+        <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+      </svg>
+    </button>
+
+    <!-- SLIDE 1: LUNCH DUTY STAFF -->
+    <div id="kioskSlide1" class="kiosk-slide">
+      <header class="kiosk-header">
+        <div class="kiosk-highlight-badge">บริการไม่หยุดพักเที่ยง</div>
+        <div class="kiosk-banner">
+          <span class="kiosk-dot" aria-hidden="true"></span>
+          <h1>เจ้าหน้าที่ให้บริการช่วงเวลา 12.00 - 12.59</h1>
+        </div>
+      </header>
+      <main class="kiosk-main" id="kioskStaffContainer"></main>
+    </div>
+
+    <!-- SLIDE 2: OUTSTANDING STAFF OF THE MONTH -->
+    <div id="kioskSlide2" class="kiosk-slide hidden">
+      <header class="kiosk-header">
+        <div class="kiosk-highlight-badge outstanding-badge">เจ้าหน้าที่ดีเด่นประจำเดือน</div>
+      </header>
+      <main class="kiosk-main" id="kioskOutstandingContainer"></main>
+    </div>
+
+    <!-- SLIDE 3+: EXTERNAL LINK SCREENS -->
+    <div id="kioskExternalSlidesContainer" style="width: 100%;"></div>
+
+    <footer class="kiosk-footer">
+      <div id="clockCard" class="digital-clock-box kiosk-resizable-card" data-card-key="clock_box" aria-live="off">
+        <div id="clockTime" class="digital-clock-time">00:00:00</div>
+        <div id="clockDate" class="digital-clock-date"></div>
+      </div>
+    </footer>
+  </section>
+
+  <!-- ==================== BACK-OFFICE: ADMIN SYSTEM ==================== -->
+  <section id="adminView" class="admin-shell hidden" aria-label="ระบบหลังบ้าน">
+    <header class="admin-topbar">
+      <div class="admin-topbar-inner">
+        <div class="admin-brand">
+          <h1>ระบบหลังบ้าน — จัดเวรพักเที่ยง</h1>
+          <span>กำหนดตารางเจ้าหน้าที่ให้บริการช่วงเวลา 12.00 - 12.59</span>
+        </div>
+        <div class="admin-nav-actions">
+          <div class="tabs" role="tablist">
+            <button type="button" class="tab-btn active" data-tab="calendar" role="tab" aria-selected="true">ปฏิทินจัดเวร</button>
+            <button type="button" class="tab-btn" data-tab="table" role="tab" aria-selected="false">ตารางข้อมูลเจ้าหน้าที่</button>
+            <button type="button" class="tab-btn" data-tab="outstanding" role="tab" aria-selected="false">เจ้าหน้าที่ดีเด่นประจำเดือน</button>
+            <button type="button" class="tab-btn" data-tab="external" role="tab" aria-selected="false">หน้าจอลิงก์ภายนอก</button>
+          </div>
+          <button type="button" id="openBackupModalBtn" class="btn btn-secondary">สำรอง / กู้คืนข้อมูล</button>
+          <button type="button" id="openKioskBtn" class="btn btn-primary">แสดงหน้าจอตู้คีออส</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="admin-container">
+      <!-- TAB 1: CALENDAR DRAG & DROP -->
+      <div id="calendarTab" class="calendar-layout">
+        <aside class="card">
+          <div class="sidebar-header">
+            <h2>การ์ดเจ้าหน้าที่</h2>
+            <button type="button" id="sidebarAddStaffBtn" class="btn btn-secondary btn-sm">+ เพิ่ม</button>
+          </div>
+          <p class="sidebar-hint">ลากการ์ดเจ้าหน้าที่ไปวางในวันที่ต้องการบนปฏิทิน (หรือคลิกเลือกการ์ดแล้วคลิกวันที่)</p>
+          <div id="draggableStaffList" class="draggable-list"></div>
+        </aside>
+
+        <section class="card">
+          <div class="cal-header">
+            <h2 id="calMonthTitle" class="cal-title"></h2>
+            <div class="cal-controls">
+              <button type="button" id="prevMonthBtn" class="btn btn-secondary btn-sm">เดือนก่อนหน้า</button>
+              <button type="button" id="todayMonthBtn" class="btn btn-secondary btn-sm">วันนี้</button>
+              <button type="button" id="nextMonthBtn" class="btn btn-secondary btn-sm">เดือนถัดไป</button>
+            </div>
+          </div>
+          <div class="cal-grid-wrap">
+            <div id="calendarGrid" class="cal-grid"></div>
+          </div>
+        </section>
+      </div>
+
+      <!-- TAB 2: STAFF DATA TABLE -->
+      <div id="tableTab" class="card hidden">
+        <div class="table-header-bar">
+          <h2>ตารางจัดเก็บลิงก์ภาพและข้อมูลเจ้าหน้าที่</h2>
+          <button type="button" id="tableAddStaffBtn" class="btn btn-primary">+ เพิ่มเจ้าหน้าที่</button>
+        </div>
+        <div class="table-wrap" id="staffTableContainer"></div>
+      </div>
+
+      <!-- TAB 3: OUTSTANDING STAFF & SLIDE INTERVAL -->
+      <div id="outstandingTab" class="card hidden">
+        <div class="setting-bar">
+          <div class="setting-bar-field">
+            <label for="slideIntervalInput">เวลาสลับหน้าจอตู้คีออส (วินาที):</label>
+            <input type="number" id="slideIntervalInput" class="form-input" min="3" max="300" value="10">
+            <button type="button" id="saveIntervalBtn" class="btn btn-primary btn-sm">บันทึกเวลา</button>
+          </div>
+          <span id="intervalStatusText" style="font-size: 13px; color: var(--muted);">สลับอัตโนมัติทุก 10 วินาที</span>
+        </div>
+
+        <div class="table-header-bar">
+          <h2>ข้อมูลเจ้าหน้าที่ดีเด่นประจำเดือน</h2>
+          <button type="button" id="addOutstandingBtn" class="btn btn-primary">+ เพิ่มเจ้าหน้าที่ดีเด่น</button>
+        </div>
+        <div class="table-wrap" id="outstandingTableContainer"></div>
+      </div>
+
+      <!-- TAB 4: EXTERNAL LINK SCREENS -->
+      <div id="externalTab" class="card hidden">
+        <div class="table-header-bar">
+          <h2>จัดการหน้าจอลิงก์ภายนอก (หน้าจอที่ 3 ขึ้นไป)</h2>
+          <button type="button" id="addExternalScreenBtn" class="btn btn-primary">+ เพิ่มหน้าจอลิงก์ภายนอก</button>
+        </div>
+        <div class="table-wrap" id="externalTableContainer"></div>
+      </div>
+    </main>
+  </section>
+
+  <!-- ==================== MODAL: ADD / EDIT STAFF ==================== -->
+  <div id="staffModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="staffModalTitle">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 id="staffModalTitle">เพิ่มข้อมูลเจ้าหน้าที่</h3>
+        <button type="button" id="closeStaffModalBtn" class="btn btn-ghost" aria-label="ปิด">✕</button>
+      </div>
+      <form id="staffForm" novalidate>
+        <div class="modal-body">
+          <input type="hidden" id="staffIdInput">
+          <div class="form-group">
+            <label for="staffNameInput">ชื่อ-นามสกุล *</label>
+            <input type="text" id="staffNameInput" class="form-input" placeholder="เช่น สมชาย ใจดี" required>
+            <div id="nameError" class="form-error hidden">กรุณาระบุชื่อเจ้าหน้าที่</div>
+          </div>
+          <div class="form-group">
+            <label for="staffPositionInput">ตำแหน่ง *</label>
+            <input type="text" id="staffPositionInput" class="form-input" placeholder="เช่น เจ้าหน้าที่บริการลูกค้า" required>
+            <div id="positionError" class="form-error hidden">กรุณาระบุตำแหน่ง</div>
+          </div>
+          <div class="form-group">
+            <label for="staffCounterInput">ช่องบริการ</label>
+            <input type="text" id="staffCounterInput" class="form-input" placeholder="เช่น ช่องบริการ 1">
+          </div>
+          <div class="form-group">
+            <label for="staffImageInput">ลิงก์ภาพ (URL หรือลิงก์แชร์ Google Drive)</label>
+            <input type="url" id="staffImageInput" class="form-input" placeholder="วางลิงก์ภาพ หรือลิงก์แชร์จาก Google Drive">
+          </div>
+          <div class="form-group">
+            <label for="staffDatePicker">วันที่ให้บริการ</label>
+            <div class="date-add-row">
+              <input type="date" id="staffDatePicker" class="form-input">
+              <button type="button" id="addDateToFormBtn" class="btn btn-secondary">เพิ่มวัน</button>
+            </div>
+            <div id="modalDateList" class="modal-date-list"></div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" id="cancelStaffModalBtn" class="btn btn-secondary">ยกเลิก</button>
+          <button type="submit" class="btn btn-primary">บันทึกข้อมูล</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: ADD / EDIT OUTSTANDING STAFF ==================== -->
+  <div id="outstandingModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="outstandingModalTitle">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 id="outstandingModalTitle">เพิ่มข้อมูลเจ้าหน้าที่ดีเด่นประจำเดือน</h3>
+        <button type="button" id="closeOutstandingModalBtn" class="btn btn-ghost" aria-label="ปิด">✕</button>
+      </div>
+      <form id="outstandingForm" novalidate>
+        <div class="modal-body">
+          <input type="hidden" id="outstandingIdInput">
+          <div class="form-group">
+            <label for="outstandingStaffSelect">เลือกเจ้าหน้าที่ (จากตารางข้อมูลเจ้าหน้าที่) *</label>
+            <select id="outstandingStaffSelect" class="form-input" required></select>
+            <div id="outstandingStaffError" class="form-error hidden">กรุณาเลือกเจ้าหน้าที่จากรายการ</div>
+          </div>
+          <div id="outstandingStaffPreview" class="staff-preview-box hidden"></div>
+          <div class="form-group">
+            <label for="outstandingMonthInput">เดือน *</label>
+            <input type="text" id="outstandingMonthInput" class="form-input" placeholder="เช่น เมษายน 2569" required>
+            <div id="outstandingMonthError" class="form-error hidden">กรุณาระบุเดือน</div>
+          </div>
+          <div class="form-group">
+            <label for="outstandingScoreInput">คะแนนร้อยละความพึงพอใจ (%) *</label>
+            <input type="number" id="outstandingScoreInput" class="form-input" min="0" max="100" step="0.1" placeholder="เช่น 98.5" required>
+            <div id="outstandingScoreError" class="form-error hidden">กรุณาระบุคะแนนร้อยละความพึงพอใจ (0 - 100)</div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" id="cancelOutstandingModalBtn" class="btn btn-secondary">ยกเลิก</button>
+          <button type="submit" class="btn btn-primary">บันทึกข้อมูล</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: ADD / EDIT EXTERNAL SCREEN ==================== -->
+  <div id="externalModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="externalModalTitle">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 id="externalModalTitle">เพิ่มหน้าจอลิงก์ภายนอก</h3>
+        <button type="button" id="closeExternalModalBtn" class="btn btn-ghost" aria-label="ปิด">✕</button>
+      </div>
+      <form id="externalForm" novalidate>
+        <div class="modal-body">
+          <input type="hidden" id="externalIdInput">
+          <div class="form-group">
+            <label for="externalTitleInput">หัวข้อหน้าจอ *</label>
+            <input type="text" id="externalTitleInput" class="form-input" placeholder="เช่น ผลประเมินความพึงพอใจของผู้รับบริการ" required>
+            <div id="externalTitleError" class="form-error hidden">กรุณาระบุหัวข้อหน้าจอ</div>
+          </div>
+          <div class="form-group">
+            <label for="externalUrlInput">ลิงก์ภายนอก (URL) *</label>
+            <input type="url" id="externalUrlInput" class="form-input" placeholder="วางลิงก์ URL ที่ต้องการแสดงบนหน้าจอ" required>
+            <div id="externalUrlError" class="form-error hidden">กรุณาระบุลิงก์ภายนอกที่ถูกต้อง (ขึ้นต้นด้วย http:// หรือ https://)</div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" id="cancelExternalModalBtn" class="btn btn-secondary">ยกเลิก</button>
+          <button type="submit" class="btn btn-primary">บันทึกข้อมูล</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: BACKUP / RESTORE DATA ==================== -->
+  <div id="backupModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="backupModalTitle">
+    <div class="modal" style="max-width: 560px;">
+      <div class="modal-header">
+        <h3 id="backupModalTitle">สำรองและกู้คืนข้อมูลระบบทั้งหมด</h3>
+        <button type="button" id="closeBackupModalBtn" class="btn btn-ghost" aria-label="ปิด">✕</button>
+      </div>
+      <div class="modal-body">
+        <p style="margin: 0; font-size: 13px; color: var(--muted);">
+          คัดลอกข้อความข้อมูลด้านล่างเก็บไว้ เพื่อนำไปวางกู้คืนได้ทันทีเมื่อเปลี่ยนเครื่องหรืออัปเดตเวอร์ชันใหม่
+        </p>
+        <div class="form-group">
+          <label for="backupJsonTextarea">ข้อมูลระบบ (JSON)</label>
+          <textarea id="backupJsonTextarea" class="backup-textarea" spellcheck="false"></textarea>
+          <div id="backupStatusText" class="backup-status hidden"></div>
+          <div id="backupErrorText" class="form-error hidden"></div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" id="copyBackupBtn" class="btn btn-secondary">คัดลอกข้อมูลสำรอง</button>
+        <button type="button" id="restoreBackupBtn" class="btn btn-primary">กู้คืนข้อมูลจากข้อความนี้</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: CONFIRM DELETE ==================== -->
+  <div id="deleteModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="deleteModalTitle">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 id="deleteModalTitle">ยืนยันการลบข้อมูล</h3>
+        <button type="button" id="closeDeleteModalBtn" class="btn btn-ghost" aria-label="ปิด">✕</button>
+      </div>
+      <div class="modal-body">
+        <p id="deleteModalText" style="margin: 0; font-size: 14px; color: var(--ink);"></p>
+      </div>
+      <div class="modal-footer">
+        <button type="button" id="cancelDeleteBtn" class="btn btn-secondary">ยกเลิก</button>
+        <button type="button" id="confirmDeleteBtn" class="btn btn-danger">ลบข้อมูล</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const STORAGE_KEY = 'lunch_kiosk_staff_v1';
+      const OUTSTANDING_STORAGE_KEY = 'lunch_kiosk_outstanding_v1';
+      const SETTINGS_STORAGE_KEY = 'lunch_kiosk_settings_v1';
+      const EXTERNAL_SCREENS_STORAGE_KEY = 'lunch_kiosk_external_screens_v1';
+      const CARD_SIZES_STORAGE_KEY = 'lunch_kiosk_card_sizes_v1';
+      const DEFAULT_EXTERNAL_SCREENS = [
+        {
+          id: 'ext_default_satisfaction',
+          title: 'ผลประเมินความพึงพอใจของผู้รับบริการ',
+          url: 'https://script.google.com/macros/s/AKfycbwtX57zeg1ZsAXbZVinm9hjij2EW3uB6lV45lhUUdX_4VLT3_73oNqI-SlkOsjqcCxpHg/exec?page=dashboard'
+        }
+      ];
+      const THAI_MONTHS = [
+        'มกราคม', 'กุมภาพันธ์', 'มีนาคม', 'เมษายน', 'พฤษภาคม', 'มิถุนายน',
+        'กรกฎาคม', 'สิงหาคม', 'กันยายน', 'ตุลาคม', 'พฤศจิกายน', 'ธันวาคม'
+      ];
+      const THAI_WEEKDAYS_FULL = ['อาทิตย์', 'จันทร์', 'อังคาร', 'พุธ', 'พฤหัสบดี', 'ศุกร์', 'เสาร์'];
+      const THAI_WEEKDAYS_SHORT = ['อา.', 'จ.', 'อ.', 'พ.', 'พฤ.', 'ศ.', 'ส.'];
+
+      // State
+      let staffList = loadState();
+      let outstandingList = loadOutstandingState();
+      let externalScreens = loadExternalScreensState();
+      let cardSizes = loadCardSizesState();
+      let settings = loadSettingsState();
+      let currentView = 'kiosk'; // 'kiosk' | 'admin'
+      let currentAdminTab = 'calendar'; // 'calendar' | 'table' | 'outstanding' | 'external'
+      let currentKioskSlide = 1; // 1 | 2 | 3+
+      let slideTimer = null;
+      let calDate = new Date();
+      calDate.setDate(1);
+      let selectedStaffId = null;
+      let formDates = [];
+      let pendingDeleteId = null;
+      let pendingDeleteType = 'staff'; // 'staff' | 'outstanding' | 'external'
+
+      // DOM refs
+      const kioskView = document.getElementById('kioskView');
+      const adminView = document.getElementById('adminView');
+      const kioskSlide1 = document.getElementById('kioskSlide1');
+      const kioskSlide2 = document.getElementById('kioskSlide2');
+      const kioskExternalSlidesContainer = document.getElementById('kioskExternalSlidesContainer');
+      const kioskStaffContainer = document.getElementById('kioskStaffContainer');
+      const kioskOutstandingContainer = document.getElementById('kioskOutstandingContainer');
+      const clockTimeEl = document.getElementById('clockTime');
+      const clockDateEl = document.getElementById('clockDate');
+
+      const calendarTab = document.getElementById('calendarTab');
+      const tableTab = document.getElementById('tableTab');
+      const outstandingTab = document.getElementById('outstandingTab');
+      const externalTab = document.getElementById('externalTab');
+      const tabButtons = document.querySelectorAll('.tab-btn');
+      const draggableStaffList = document.getElementById('draggableStaffList');
+      const calMonthTitle = document.getElementById('calMonthTitle');
+      const calendarGrid = document.getElementById('calendarGrid');
+      const staffTableContainer = document.getElementById('staffTableContainer');
+      const outstandingTableContainer = document.getElementById('outstandingTableContainer');
+      const externalTableContainer = document.getElementById('externalTableContainer');
+      const slideIntervalInput = document.getElementById('slideIntervalInput');
+      const intervalStatusText = document.getElementById('intervalStatusText');
+
+      // Modal refs
+      const staffModal = document.getElementById('staffModal');
+      const staffModalTitle = document.getElementById('staffModalTitle');
+      const staffForm = document.getElementById('staffForm');
+      const staffIdInput = document.getElementById('staffIdInput');
+      const staffNameInput = document.getElementById('staffNameInput');
+      const staffPositionInput = document.getElementById('staffPositionInput');
+      const staffCounterInput = document.getElementById('staffCounterInput');
+      const staffImageInput = document.getElementById('staffImageInput');
+      const staffDatePicker = document.getElementById('staffDatePicker');
+      const modalDateList = document.getElementById('modalDateList');
+      const nameError = document.getElementById('nameError');
+      const positionError = document.getElementById('positionError');
+
+      const outstandingModal = document.getElementById('outstandingModal');
+      const outstandingModalTitle = document.getElementById('outstandingModalTitle');
+      const outstandingForm = document.getElementById('outstandingForm');
+      const outstandingIdInput = document.getElementById('outstandingIdInput');
+      const outstandingStaffSelect = document.getElementById('outstandingStaffSelect');
+      const outstandingStaffPreview = document.getElementById('outstandingStaffPreview');
+      const outstandingMonthInput = document.getElementById('outstandingMonthInput');
+      const outstandingScoreInput = document.getElementById('outstandingScoreInput');
+      const outstandingStaffError = document.getElementById('outstandingStaffError');
+      const outstandingMonthError = document.getElementById('outstandingMonthError');
+      const outstandingScoreError = document.getElementById('outstandingScoreError');
+
+      const externalModal = document.getElementById('externalModal');
+      const externalModalTitle = document.getElementById('externalModalTitle');
+      const externalForm = document.getElementById('externalForm');
+      const externalIdInput = document.getElementById('externalIdInput');
+      const externalTitleInput = document.getElementById('externalTitleInput');
+      const externalUrlInput = document.getElementById('externalUrlInput');
+      const externalTitleError = document.getElementById('externalTitleError');
+      const externalUrlError = document.getElementById('externalUrlError');
+
+      const deleteModal = document.getElementById('deleteModal');
+      const deleteModalText = document.getElementById('deleteModalText');
+
+      // Storage helpers (best-effort)
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (Array.isArray(parsed)) return parsed;
+          }
+        } catch (e) {}
+        return [];
+      }
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(staffList));
+        } catch (e) {}
+      }
+
+      function loadOutstandingState() {
+        try {
+          const raw = localStorage.getItem(OUTSTANDING_STORAGE_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (Array.isArray(parsed)) return parsed;
+          }
+        } catch (e) {}
+        return [];
+      }
+
+      function saveOutstandingState() {
+        try {
+          localStorage.setItem(OUTSTANDING_STORAGE_KEY, JSON.stringify(outstandingList));
+        } catch (e) {}
+      }
+
+      function loadExternalScreensState() {
+        try {
+          const raw = localStorage.getItem(EXTERNAL_SCREENS_STORAGE_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (Array.isArray(parsed)) return parsed;
+          }
+        } catch (e) {}
+        return DEFAULT_EXTERNAL_SCREENS.map((s) => ({ ...s }));
+      }
+
+      function saveExternalScreensState() {
+        try {
+          localStorage.setItem(EXTERNAL_SCREENS_STORAGE_KEY, JSON.stringify(externalScreens));
+        } catch (e) {}
+      }
+
+      function loadCardSizesState() {
+        try {
+          const raw = localStorage.getItem(CARD_SIZES_STORAGE_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (parsed && typeof parsed === 'object') return parsed;
+          }
+        } catch (e) {}
+        return {};
+      }
+
+      function saveCardSizesState() {
+        try {
+          localStorage.setItem(CARD_SIZES_STORAGE_KEY, JSON.stringify(cardSizes));
+        } catch (e) {}
+      }
+
+      function loadSettingsState() {
+        try {
+          const raw = localStorage.getItem(SETTINGS_STORAGE_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (parsed && typeof parsed.slideIntervalSec === 'number' && parsed.slideIntervalSec >= 3) {
+              return { slideIntervalSec: Math.min(300, Math.round(parsed.slideIntervalSec)) };
+            }
+          }
+        } catch (e) {}
+        return { slideIntervalSec: 10 };
+      }
+
+      function saveSettingsState() {
+        try {
+          localStorage.setItem(SETTINGS_STORAGE_KEY, JSON.stringify(settings));
+        } catch (e) {}
+      }
+
+      // Date helpers
+      function toDateKey(date) {
+        const y = date.getFullYear();
+        const m = String(date.getMonth() + 1).padStart(2, '0');
+        const d = String(date.getDate()).padStart(2, '0');
+        return `${y}-${m}-${d}`;
+      }
+
+      function formatThaiDateShort(dateKey) {
+        const [y, m, d] = dateKey.split('-').map(Number);
+        if (!y || !m || !d) return dateKey;
+        return `${d}/${m}/${y + 543}`;
+      }
+
+      function formatThaiDateFull(date) {
+        const weekday = THAI_WEEKDAYS_FULL[date.getDay()];
+        const day = date.getDate();
+        const month = THAI_MONTHS[date.getMonth()];
+        const year = date.getFullYear() + 543;
+        return `วัน${weekday}ที่ ${day} ${month} พ.ศ. ${year}`;
+      }
+
+      function escapeHtml(str) {
+        return String(str || '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function getInitial(name) {
+        const trimmed = (name || '').trim();
+        return trimmed ? trimmed.charAt(0) : '?';
+      }
+
+      // Convert Google Drive shared links into direct embeddable image URLs
+      function resolveImageUrl(url) {
+        const raw = (url || '').trim();
+        if (!raw) return '';
+        const driveFileMatch = raw.match(/drive\.google\.com\/file\/d\/([a-zA-Z0-9_-]+)/);
+        if (driveFileMatch && driveFileMatch[1]) {
+          return `https://drive.google.com/thumbnail?id=${driveFileMatch[1]}&sz=w1000`;
+        }
+        const driveIdMatch = raw.match(/drive\.google\.com\/(?:open|uc)\?[^#]*[?&]?id=([a-zA-Z0-9_-]+)/);
+        if (driveIdMatch && driveIdMatch[1]) {
+          return `https://drive.google.com/thumbnail?id=${driveIdMatch[1]}&sz=w1000`;
+        }
+        return raw;
+      }
+
+      // Digital Clock
+      function updateClock() {
+        const now = new Date();
+        const hh = String(now.getHours()).padStart(2, '0');
+        const mm = String(now.getMinutes()).padStart(2, '0');
+        const ss = String(now.getSeconds()).padStart(2, '0');
+        clockTimeEl.textContent = `${hh}:${mm}:${ss}`;
+        clockDateEl.textContent = formatThaiDateFull(now);
+      }
+
+      // Kiosk Slide Rotation
+      function getTotalKioskSlides() {
+        return 2 + externalScreens.length;
+      }
+
+      function showKioskSlide(slideNum) {
+        currentKioskSlide = slideNum;
+        kioskSlide1.classList.toggle('hidden', slideNum !== 1);
+        kioskSlide2.classList.toggle('hidden', slideNum !== 2);
+        kioskExternalSlidesContainer.querySelectorAll('.kiosk-external-slide').forEach((el, idx) => {
+          el.classList.toggle('hidden', slideNum !== idx + 3);
+        });
+      }
+
+      function stopSlideRotation() {
+        if (slideTimer) {
+          clearInterval(slideTimer);
+          slideTimer = null;
+        }
+      }
+
+      function startSlideRotation() {
+        stopSlideRotation();
+        showKioskSlide(1);
+        const ms = Math.max(3, settings.slideIntervalSec || 10) * 1000;
+        slideTimer = setInterval(() => {
+          if (currentView !== 'kiosk') return;
+          const total = getTotalKioskSlides();
+          const next = currentKioskSlide >= total ? 1 : currentKioskSlide + 1;
+          showKioskSlide(next);
+        }, ms);
+      }
+
+      // View Switching
+      function setView(view) {
+        currentView = view;
+        if (view === 'kiosk') {
+          kioskView.classList.remove('hidden');
+          adminView.classList.add('hidden');
+          renderKiosk();
+          renderKioskOutstanding();
+          renderKioskExternalSlides();
+          startSlideRotation();
+        } else {
+          stopSlideRotation();
+          kioskView.classList.add('hidden');
+          adminView.classList.remove('hidden');
+          renderAdmin();
+        }
+      }
+
+      function setAdminTab(tab) {
+        currentAdminTab = tab;
+        tabButtons.forEach((btn) => {
+          const isActive = btn.dataset.tab === tab;
+          btn.classList.toggle('active', isActive);
+          btn.setAttribute('aria-selected', String(isActive));
+        });
+        calendarTab.classList.toggle('hidden', tab !== 'calendar');
+        tableTab.classList.toggle('hidden', tab !== 'table');
+        outstandingTab.classList.toggle('hidden', tab !== 'outstanding');
+        externalTab.classList.toggle('hidden', tab !== 'external');
+        renderAdmin();
+      }
+
+      function getSavedCardSize(cardKey) {
+        const entry = cardSizes[cardKey];
+        if (typeof entry === 'number') return { width: entry };
+        if (entry && typeof entry === 'object') return entry;
+        return null;
+      }
+
+      function applyCardSizeToEl(el, cardKey) {
+        const sz = getSavedCardSize(cardKey);
+        if (!sz) return;
+        if (typeof sz.width === 'number' && sz.width >= 200) {
+          el.style.maxWidth = `${sz.width}px`;
+          el.style.width = `min(94vw, ${sz.width}px)`;
+          const photoFrame = el.querySelector('.kiosk-photo-frame');
+          if (photoFrame) photoFrame.style.maxWidth = `${Math.round(sz.width * 0.72)}px`;
+        }
+        if (typeof sz.height === 'number' && sz.height >= 140) {
+          el.style.height = `${sz.height}px`;
+          el.style.minHeight = `${sz.height}px`;
+        }
+      }
+
+      function getCardStyleAttr(cardKey) {
+        const sz = getSavedCardSize(cardKey);
+        if (!sz) return '';
+        const parts = [];
+        if (typeof sz.width === 'number' && sz.width >= 200) {
+          parts.push(`max-width: ${sz.width}px`, `width: min(94vw, ${sz.width}px)`);
+        }
+        if (typeof sz.height === 'number' && sz.height >= 140) {
+          parts.push(`height: ${sz.height}px`, `min-height: ${sz.height}px`);
+        }
+        return parts.length ? `style="${parts.join('; ')};"` : '';
+      }
+
+      function getResizeHandleHtml() {
+        const dirs = ['n', 's', 'e', 'w', 'nw', 'ne', 'sw', 'se'];
+        return dirs.map((d) =>
+          `<div class="resize-handle ${d}" data-dir="${d}" title="ลากเพื่อปรับขนาด (ดับเบิลคลิกเพื่อคืนค่าเริ่มต้น)"></div>`
+        ).join('');
+      }
+
+      function bindCardResizeHandles(container) {
+        container.querySelectorAll('.kiosk-resizable-card').forEach((card) => {
+          const cardKey = card.dataset.cardKey;
+          if (!cardKey) return;
+
+          if (!card.querySelector('.resize-handle')) {
+            card.insertAdjacentHTML('beforeend', getResizeHandleHtml());
+          }
+          applyCardSizeToEl(card, cardKey);
+
+          card.querySelectorAll('.resize-handle').forEach((handle) => {
+            if (handle.dataset.bound === '1') return;
+            handle.dataset.bound = '1';
+            const dir = handle.dataset.dir;
+
+            handle.addEventListener('dblclick', (e) => {
+              e.preventDefault();
+              e.stopPropagation();
+              delete cardSizes[cardKey];
+              card.style.width = '';
+              card.style.maxWidth = '';
+              card.style.height = '';
+              card.style.minHeight = '';
+              const photoFrame = card.querySelector('.kiosk-photo-frame');
+              if (photoFrame) photoFrame.style.maxWidth = '';
+              saveCardSizesState();
+            });
+
+            handle.addEventListener('pointerdown', (e) => {
+              e.preventDefault();
+              e.stopPropagation();
+              const rect = card.getBoundingClientRect();
+              const startX = e.clientX;
+              const startY = e.clientY;
+              const startW = rect.width;
+              const startH = rect.height;
+              const maxW = Math.min(1200, Math.round(window.innerWidth * 0.94));
+              const maxH = Math.round(window.innerHeight * 0.85);
+              const isCentered = true;
+              const multX = isCentered ? 1.5 : 1;
+
+              card.classList.add('is-resizing');
+              handle.setPointerCapture(e.pointerId);
+
+              const onPointerMove = (moveEvent) => {
+                const dx = moveEvent.clientX - startX;
+                const dy = moveEvent.clientY - startY;
+                const next = { ...(getSavedCardSize(cardKey) || {}) };
+
+                if (dir.includes('e')) {
+                  next.width = Math.round(Math.max(200, Math.min(maxW, startW + dx * multX)));
+                } else if (dir.includes('w')) {
+                  next.width = Math.round(Math.max(200, Math.min(maxW, startW - dx * multX)));
+                }
+
+                if (dir.includes('s')) {
+                  next.height = Math.round(Math.max(140, Math.min(maxH, startH + dy)));
+                } else if (dir.includes('n')) {
+                  next.height = Math.round(Math.max(140, Math.min(maxH, startH - dy)));
+                }
+
+                cardSizes[cardKey] = next;
+                applyCardSizeToEl(card, cardKey);
+              };
+
+              const onPointerUp = () => {
+                card.classList.remove('is-resizing');
+                handle.removeEventListener('pointermove', onPointerMove);
+                handle.removeEventListener('pointerup', onPointerUp);
+                handle.removeEventListener('pointercancel', onPointerUp);
+                saveCardSizesState();
+              };
+
+              handle.addEventListener('pointermove', onPointerMove);
+              handle.addEventListener('pointerup', onPointerUp);
+              handle.addEventListener('pointercancel', onPointerUp);
+            });
+          });
+        });
+      }
+
+      function renderKioskExternalSlides() {
+        if (externalScreens.length === 0) {
+          kioskExternalSlidesContainer.innerHTML = '';
+          return;
+        }
+
+        kioskExternalSlidesContainer.innerHTML = externalScreens.map((screen) => {
+          const cardKey = `ext_${screen.id}`;
+          return `
+            <div class="kiosk-slide kiosk-external-slide hidden" data-screen-id="${escapeHtml(screen.id)}">
+              <header class="kiosk-header">
+                <div class="kiosk-highlight-badge external-badge">${escapeHtml(screen.title)}</div>
+              </header>
+              <main class="kiosk-main" style="max-width: 1080px;">
+                <div class="kiosk-external-frame-wrap kiosk-resizable-card" data-card-key="${escapeHtml(cardKey)}" ${getCardStyleAttr(cardKey)}>
+                  <iframe class="kiosk-external-iframe" src="${escapeHtml(screen.url)}" title="${escapeHtml(screen.title)}" loading="lazy" allowfullscreen></iframe>
+                  ${getResizeHandleHtml()}
+                </div>
+              </main>
+            </div>
+          `;
+        }).join('');
+        bindCardResizeHandles(kioskExternalSlidesContainer);
+      }
+
+      // ==================== RENDER KIOSK ====================
+      function renderKiosk() {
+        const todayKey = toDateKey(new Date());
+        const onDuty = staffList.filter((s) => Array.isArray(s.dates) && s.dates.includes(todayKey));
+
+        if (onDuty.length === 0) {
+          kioskStaffContainer.innerHTML = `
+            <div class="kiosk-empty">
+              <h2>ยังไม่มีเจ้าหน้าที่เวรพักเที่ยงสำหรับวันนี้</h2>
+              <p>กรุณาเพิ่มข้อมูลเจ้าหน้าที่และลากการ์ดไปวางในปฏิทินของวันนี้ที่ระบบหลังบ้าน</p>
+              <button type="button" class="btn btn-primary" id="kioskEmptyAdminBtn">ไปที่ระบบหลังบ้าน</button>
+            </div>
+          `;
+          const btn = document.getElementById('kioskEmptyAdminBtn');
+          if (btn) btn.addEventListener('click', () => setView('admin'));
+          return;
+        }
+
+        const cardsHtml = onDuty.map((staff) => {
+          const resolvedImg = resolveImageUrl(staff.imageUrl);
+          const hasImg = resolvedImg.length > 0;
+          const cardKey = `duty_${staff.id}`;
+          const savedSz = getSavedCardSize(cardKey);
+          const photoStyle = savedSz && typeof savedSz.width === 'number' ? `style="max-width: ${Math.round(savedSz.width * 0.72)}px;"` : '';
+          return `
+            <article class="kiosk-staff-card kiosk-resizable-card" data-card-key="${escapeHtml(cardKey)}" ${getCardStyleAttr(cardKey)}>
+              <div class="kiosk-photo-frame" ${photoStyle}>
+                ${hasImg
+                  ? `<img src="${escapeHtml(resolvedImg)}" alt="${escapeHtml(staff.name)}" referrerpolicy="no-referrer" onerror="this.style.display='none'; this.nextElementSibling.classList.remove('hidden');">`
+                  : ''
+                }
+                <div class="kiosk-photo-fallback ${hasImg ? 'hidden' : ''}">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 6a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0zM4.501 20.118a7.5 7.5 0 0114.998 0A17.933 17.933 0 0112 21.75c-2.676 0-5.216-.584-7.499-1.632z" />
+                  </svg>
+                  <span>ไม่มีภาพเจ้าหน้าที่</span>
+                </div>
+              </div>
+              <h2 class="kiosk-staff-name">${escapeHtml(staff.name)}</h2>
+              <p class="kiosk-staff-position">${escapeHtml(staff.position)}</p>
+              ${staff.counter && staff.counter.trim()
+                ? `<div class="kiosk-counter-pill">${escapeHtml(staff.counter.trim())}</div>`
+                : ''
+              }
+              ${getResizeHandleHtml()}
+            </article>
+          `;
+        }).join('');
+
+        kioskStaffContainer.innerHTML = `<div class="kiosk-staff-grid">${cardsHtml}</div>`;
+        bindCardResizeHandles(kioskStaffContainer);
+      }
+
+      function getOutstandingStaffData(item) {
+        const linked = item.staffId ? staffList.find((s) => s.id === item.staffId) : null;
+        return {
+          name: linked ? linked.name : item.name,
+          position: linked ? linked.position : item.position,
+          imageUrl: linked ? (linked.imageUrl || '') : (item.imageUrl || ''),
+          counter: linked ? (linked.counter || '') : (item.counter || '')
+        };
+      }
+
+      function renderKioskOutstanding() {
+        if (outstandingList.length === 0) {
+          kioskOutstandingContainer.innerHTML = `
+            <div class="kiosk-empty">
+              <h2>ยังไม่มีข้อมูลเจ้าหน้าที่ดีเด่นประจำเดือน</h2>
+              <p>กรุณาเพิ่มข้อมูลเจ้าหน้าที่ดีเด่นประจำเดือนที่ระบบหลังบ้าน</p>
+              <button type="button" class="btn btn-primary" id="kioskEmptyOutstandingBtn">ไปที่ระบบหลังบ้าน</button>
+            </div>
+          `;
+          const btn = document.getElementById('kioskEmptyOutstandingBtn');
+          if (btn) {
+            btn.addEventListener('click', () => {
+              setView('admin');
+              setAdminTab('outstanding');
+            });
+          }
+          return;
+        }
+
+        const cardsHtml = outstandingList.map((item) => {
+          const info = getOutstandingStaffData(item);
+          const resolvedImg = resolveImageUrl(info.imageUrl);
+          const hasImg = resolvedImg.length > 0;
+          const scoreText = Number(item.score).toLocaleString('th-TH', { maximumFractionDigits: 2 });
+          const cardKey = `out_${item.id}`;
+          const savedSz = getSavedCardSize(cardKey);
+          const photoStyle = savedSz && typeof savedSz.width === 'number' ? `style="max-width: ${Math.round(savedSz.width * 0.72)}px;"` : '';
+          return `
+            <article class="kiosk-staff-card kiosk-resizable-card" data-card-key="${escapeHtml(cardKey)}" ${getCardStyleAttr(cardKey)}>
+              <div class="kiosk-photo-frame" ${photoStyle}>
+                ${hasImg
+                  ? `<img src="${escapeHtml(resolvedImg)}" alt="${escapeHtml(info.name)}" referrerpolicy="no-referrer" onerror="this.style.display='none'; this.nextElementSibling.classList.remove('hidden');">`
+                  : ''
+                }
+                <div class="kiosk-photo-fallback ${hasImg ? 'hidden' : ''}">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 6a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0zM4.501 20.118a7.5 7.5 0 0114.998 0A17.933 17.933 0 0112 21.75c-2.676 0-5.216-.584-7.499-1.632z" />
+                  </svg>
+                  <span>ไม่มีภาพเจ้าหน้าที่</span>
+                </div>
+              </div>
+              <h2 class="kiosk-staff-name">${escapeHtml(info.name)}</h2>
+              <p class="kiosk-staff-position">${escapeHtml(info.position)}</p>
+              ${info.counter && info.counter.trim()
+                ? `<div class="kiosk-counter-pill">${escapeHtml(info.counter.trim())}</div>`
+                : ''
+              }
+              ${item.month && item.month.trim()
+                ? `<p class="kiosk-month-label">ประจำเดือน ${escapeHtml(item.month.trim())}</p>`
+                : ''
+              }
+              <div class="kiosk-score-pill">★ คะแนนความพึงพอใจ ${escapeHtml(scoreText)}%</div>
+              ${getResizeHandleHtml()}
+            </article>
+          `;
+        }).join('');
+
+        kioskOutstandingContainer.innerHTML = `<div class="kiosk-staff-grid">${cardsHtml}</div>`;
+        bindCardResizeHandles(kioskOutstandingContainer);
+      }
+
+      // ==================== RENDER ADMIN ====================
+      function renderAdmin() {
+        if (currentAdminTab === 'calendar') {
+          renderDraggableStaff();
+          renderCalendar();
+        } else if (currentAdminTab === 'table') {
+          renderStaffTable();
+        } else if (currentAdminTab === 'outstanding') {
+          renderOutstandingTab();
+        } else {
+          renderExternalTab();
+        }
+      }
+
+      function renderDraggableStaff() {
+        if (staffList.length === 0) {
+          draggableStaffList.innerHTML = `
+            <div class="empty-state">
+              <p>ยังไม่มีข้อมูลเจ้าหน้าที่</p>
+              <button type="button" class="btn btn-primary btn-sm" id="emptySidebarAddBtn">+ เพิ่มเจ้าหน้าที่คนแรก</button>
+            </div>
+          `;
+          const btn = document.getElementById('emptySidebarAddBtn');
+          if (btn) btn.addEventListener('click', () => openStaffModal());
+          return;
+        }
+
+        draggableStaffList.innerHTML = staffList.map((staff) => {
+          const isSelected = selectedStaffId === staff.id;
+          const resolvedImg = resolveImageUrl(staff.imageUrl);
+          const hasImg = resolvedImg.length > 0;
+          return `
+            <div class="staff-drag-card ${isSelected ? 'selected' : ''}" draggable="true" data-staff-id="${escapeHtml(staff.id)}">
+              <div class="avatar-sm">
+                ${hasImg
+                  ? `<img src="${escapeHtml(resolvedImg)}" alt="${escapeHtml(staff.name)}" referrerpolicy="no-referrer" onerror="this.remove();">`
+                  : escapeHtml(getInitial(staff.name))
+                }
+              </div>
+              <div class="staff-drag-info">
+                <div class="staff-drag-name">${escapeHtml(staff.name)}</div>
+                <div class="staff-drag-pos">${escapeHtml(staff.position)}${staff.counter && staff.counter.trim() ? ' • ' + escapeHtml(staff.counter.trim()) : ''}</div>
+              </div>
+              <span class="drag-handle" aria-hidden="true">⋮⋮</span>
+            </div>
+          `;
+        }).join('');
+
+        draggableStaffList.querySelectorAll('.staff-drag-card').forEach((card) => {
+          const id = card.dataset.staffId;
+          card.addEventListener('dragstart', (e) => {
+            e.dataTransfer.setData('text/plain', id);
+            e.dataTransfer.effectAllowed = 'copy';
+            card.classList.add('dragging');
+          });
+          card.addEventListener('dragend', () => {
+            card.classList.remove('dragging');
+          });
+          card.addEventListener('click', () => {
+            selectedStaffId = selectedStaffId === id ? null : id;
+            renderDraggableStaff();
+          });
+        });
+      }
+
+      function renderCalendar() {
+        const year = calDate.getFullYear();
+        const month = calDate.getMonth();
+        calMonthTitle.textContent = `${THAI_MONTHS[month]} ${year + 543}`;
+
+        const firstDay = new Date(year, month, 1);
+        const startWeekday = firstDay.getDay();
+        const daysInMonth = new Date(year, month + 1, 0).getDate();
+        const prevMonthDays = new Date(year, month, 0).getDate();
+        const todayKey = toDateKey(new Date());
+
+        let html = THAI_WEEKDAYS_SHORT.map((d) => `<div class="cal-weekday">${d}</div>`).join('');
+
+        const totalCells = Math.ceil((startWeekday + daysInMonth) / 7) * 7;
+
+        for (let i = 0; i < totalCells; i++) {
+          let cellDate;
+          let isOtherMonth = false;
+
+          if (i < startWeekday) {
+            const dayNum = prevMonthDays - startWeekday + i + 1;
+            cellDate = new Date(year, month - 1, dayNum);
+            isOtherMonth = true;
+          } else if (i >= startWeekday + daysInMonth) {
+            const dayNum = i - (startWeekday + daysInMonth) + 1;
+            cellDate = new Date(year, month + 1, dayNum);
+            isOtherMonth = true;
+          } else {
+            const dayNum = i - startWeekday + 1;
+            cellDate = new Date(year, month, dayNum);
+          }
+
+          const dateKey = toDateKey(cellDate);
+          const isToday = dateKey === todayKey;
+          const assigned = staffList.filter((s) => Array.isArray(s.dates) && s.dates.includes(dateKey));
+
+          const chipsHtml = assigned.map((s) => `
+            <div class="cal-chip">
+              <span class="cal-chip-name" title="${escapeHtml(s.name)}">${escapeHtml(s.name)}</span>
+              <button type="button" class="cal-chip-remove" data-staff-id="${escapeHtml(s.id)}" data-date-key="${dateKey}" aria-label="นำออก">×</button>
+            </div>
+          `).join('');
+
+          html += `
+            <div class="cal-cell ${isOtherMonth ? 'other-month' : ''} ${isToday ? 'today' : ''}" data-date-key="${dateKey}">
+              <span class="cal-day-num">${cellDate.getDate()}</span>
+              <div class="cal-assignments">${chipsHtml}</div>
+            </div>
+          `;
+        }
+
+        calendarGrid.innerHTML = html;
+
+        // Bind drop & click events on calendar cells
+        calendarGrid.querySelectorAll('.cal-cell').forEach((cell) => {
+          const dateKey = cell.dataset.dateKey;
+
+          cell.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            e.dataTransfer.dropEffect = 'copy';
+            cell.classList.add('drag-over');
+          });
+
+          cell.addEventListener('dragleave', () => {
+            cell.classList.remove('drag-over');
+          });
+
+          cell.addEventListener('drop', (e) => {
+            e.preventDefault();
+            cell.classList.remove('drag-over');
+            const staffId = e.dataTransfer.getData('text/plain');
+            if (staffId) assignStaffToDate(staffId, dateKey);
+          });
+
+          cell.addEventListener('click', (e) => {
+            if (e.target.closest('.cal-chip-remove')) return;
+            if (selectedStaffId) {
+              assignStaffToDate(selectedStaffId, dateKey);
+            }
+          });
+        });
+
+        calendarGrid.querySelectorAll('.cal-chip-remove').forEach((btn) => {
+          btn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            removeStaffFromDate(btn.dataset.staffId, btn.dataset.dateKey);
+          });
+        });
+      }
+
+      function assignStaffToDate(staffId, dateKey) {
+        const staff = staffList.find((s) => s.id === staffId);
+        if (!staff) return;
+        if (!Array.isArray(staff.dates)) staff.dates = [];
+        if (!staff.dates.includes(dateKey)) {
+          staff.dates.push(dateKey);
+          staff.dates.sort();
+          saveState();
+          renderCalendar();
+        }
+      }
+
+      function removeStaffFromDate(staffId, dateKey) {
+        const staff = staffList.find((s) => s.id === staffId);
+        if (!staff || !Array.isArray(staff.dates)) return;
+        staff.dates = staff.dates.filter((d) => d !== dateKey);
+        saveState();
+        renderCalendar();
+      }
+
+      function renderStaffTable() {
+        if (staffList.length === 0) {
+          staffTableContainer.innerHTML = `
+            <div class="empty-state">
+              <p>ยังไม่มีข้อมูลเจ้าหน้าที่ในตาราง</p>
+              <button type="button" class="btn btn-primary" id="emptyTableAddBtn">+ เพิ่มเจ้าหน้าที่</button>
+            </div>
+          `;
+          const btn = document.getElementById('emptyTableAddBtn');
+          if (btn) btn.addEventListener('click', () => openStaffModal());
+          return;
+        }
+
+        const rowsHtml = staffList.map((staff) => {
+          const resolvedImg = resolveImageUrl(staff.imageUrl);
+          const hasImg = resolvedImg.length > 0;
+          const datesHtml = (staff.dates && staff.dates.length > 0)
+            ? `<div class="date-tags">${staff.dates.map((d) => `<span class="date-tag">${formatThaiDateShort(d)}</span>`).join('')}</div>`
+            : `<span style="color: var(--muted); font-size: 13px;">ยังไม่ได้กำหนดวัน</span>`;
+
+          return `
+            <tr>
+              <td>
+                <div class="table-staff-cell">
+                  <div class="avatar-sm">
+                    ${hasImg
+                      ? `<img src="${escapeHtml(resolvedImg)}" alt="${escapeHtml(staff.name)}" referrerpolicy="no-referrer" onerror="this.remove();">`
+                      : escapeHtml(getInitial(staff.name))
+                    }
+                  </div>
+                  <strong>${escapeHtml(staff.name)}</strong>
+                </div>
+              </td>
+              <td>${escapeHtml(staff.position)}</td>
+              <td>${staff.counter && staff.counter.trim() ? escapeHtml(staff.counter.trim()) : '-'}</td>
+              <td>
+                <div class="url-cell" title="${escapeHtml(staff.imageUrl || '')}">
+                  ${hasImg ? escapeHtml(staff.imageUrl) : '-'}
+                </div>
+              </td>
+              <td>${datesHtml}</td>
+              <td>
+                <div class="row-actions">
+                  <button type="button" class="btn btn-secondary btn-sm edit-staff-btn" data-id="${escapeHtml(staff.id)}">แก้ไข</button>
+                  <button type="button" class="btn btn-ghost btn-sm delete-staff-btn" data-id="${escapeHtml(staff.id)}" style="color: var(--danger);">ลบ</button>
+                </div>
+              </td>
+            </tr>
+          `;
+        }).join('');
+
+        staffTableContainer.innerHTML = `
+          <table>
+            <thead>
+              <tr>
+                <th>ชื่อ</th>
+                <th>ตำแหน่ง</th>
+                <th>ช่องบริการ</th>
+                <th>ลิงก์ภาพ</th>
+                <th>วันที่ให้บริการ</th>
+                <th>จัดการ</th>
+              </tr>
+            </thead>
+            <tbody>${rowsHtml}</tbody>
+          </table>
+        `;
+
+        staffTableContainer.querySelectorAll('.edit-staff-btn').forEach((btn) => {
+          btn.addEventListener('click', () => openStaffModal(btn.dataset.id));
+        });
+
+        staffTableContainer.querySelectorAll('.delete-staff-btn').forEach((btn) => {
+          btn.addEventListener('click', () => openDeleteModal(btn.dataset.id));
+        });
+      }
+
+      // ==================== MODALS ====================
+      function openStaffModal(editId) {
+        nameError.classList.add('hidden');
+        positionError.classList.add('hidden');
+        staffDatePicker.value = '';
+
+        if (editId) {
+          const staff = staffList.find((s) => s.id === editId);
+          if (!staff) return;
+          staffModalTitle.textContent = 'แก้ไขข้อมูลเจ้าหน้าที่';
+          staffIdInput.value = staff.id;
+          staffNameInput.value = staff.name;
+          staffPositionInput.value = staff.position;
+          staffCounterInput.value = staff.counter || '';
+          staffImageInput.value = staff.imageUrl || '';
+          formDates = Array.isArray(staff.dates) ? [...staff.dates] : [];
+        } else {
+          staffModalTitle.textContent = 'เพิ่มข้อมูลเจ้าหน้าที่';
+          staffIdInput.value = '';
+          staffNameInput.value = '';
+          staffPositionInput.value = '';
+          staffCounterInput.value = '';
+          staffImageInput.value = '';
+          formDates = [];
+        }
+
+        renderModalDates();
+        staffModal.classList.remove('hidden');
+        staffNameInput.focus();
+      }
+
+      function closeStaffModal() {
+        staffModal.classList.add('hidden');
+      }
+
+      function renderModalDates() {
+        if (formDates.length === 0) {
+          modalDateList.innerHTML = '';
+          return;
+        }
+        modalDateList.innerHTML = formDates.map((d) => `
+          <span class="modal-date-chip">
+            ${formatThaiDateShort(d)}
+            <button type="button" data-date="${d}" aria-label="ลบวันที่">×</button>
+          </span>
+        `).join('');
+
+        modalDateList.querySelectorAll('button').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            formDates = formDates.filter((d) => d !== btn.dataset.date);
+            renderModalDates();
+          });
+        });
+      }
+
+      function openDeleteModal(id, type = 'staff') {
+        const list = type === 'outstanding'
+          ? outstandingList
+          : (type === 'external' ? externalScreens : staffList);
+        const item = list.find((s) => s.id === id);
+        if (!item) return;
+        pendingDeleteId = id;
+        pendingDeleteType = type;
+        const label = type === 'external' ? item.title : item.name;
+        deleteModalText.textContent = `ต้องการลบข้อมูลของ "${label}" ออกจากระบบใช่หรือไม่?`;
+        deleteModal.classList.remove('hidden');
+      }
+
+      function closeDeleteModal() {
+        pendingDeleteId = null;
+        deleteModal.classList.add('hidden');
+      }
+
+      function renderOutstandingTab() {
+        slideIntervalInput.value = settings.slideIntervalSec;
+        intervalStatusText.textContent = `สลับอัตโนมัติทุก ${settings.slideIntervalSec} วินาที`;
+
+        if (outstandingList.length === 0) {
+          outstandingTableContainer.innerHTML = `
+            <div class="empty-state">
+              <p>ยังไม่มีข้อมูลเจ้าหน้าที่ดีเด่นประจำเดือน</p>
+              <button type="button" class="btn btn-primary" id="emptyOutstandingAddBtn">+ เพิ่มเจ้าหน้าที่ดีเด่น</button>
+            </div>
+          `;
+          const btn = document.getElementById('emptyOutstandingAddBtn');
+          if (btn) btn.addEventListener('click', () => openOutstandingModal());
+          return;
+        }
+
+        const rowsHtml = outstandingList.map((item) => {
+          const info = getOutstandingStaffData(item);
+          const resolvedImg = resolveImageUrl(info.imageUrl);
+          const hasImg = resolvedImg.length > 0;
+          const scoreText = Number(item.score).toLocaleString('th-TH', { maximumFractionDigits: 2 });
+          return `
+            <tr>
+              <td>
+                <div class="table-staff-cell">
+                  <div class="avatar-sm">
+                    ${hasImg
+                      ? `<img src="${escapeHtml(resolvedImg)}" alt="${escapeHtml(info.name)}" referrerpolicy="no-referrer" onerror="this.remove();">`
+                      : escapeHtml(getInitial(info.name))
+                    }
+                  </div>
+                  <strong>${escapeHtml(info.name)}</strong>
+                </div>
+              </td>
+              <td>${escapeHtml(info.position)}</td>
+              <td>${info.counter && info.counter.trim() ? escapeHtml(info.counter.trim()) : '-'}</td>
+              <td>${item.month && item.month.trim() ? escapeHtml(item.month.trim()) : '-'}</td>
+              <td>
+                <div class="url-cell" title="${escapeHtml(info.imageUrl || '')}">
+                  ${hasImg ? escapeHtml(info.imageUrl) : '-'}
+                </div>
+              </td>
+              <td><strong>${escapeHtml(scoreText)}%</strong></td>
+              <td>
+                <div class="row-actions">
+                  <button type="button" class="btn btn-secondary btn-sm edit-outstanding-btn" data-id="${escapeHtml(item.id)}">แก้ไข</button>
+                  <button type="button" class="btn btn-ghost btn-sm delete-outstanding-btn" data-id="${escapeHtml(item.id)}" style="color: var(--danger);">ลบ</button>
+                </div>
+              </td>
+            </tr>
+          `;
+        }).join('');
+
+        outstandingTableContainer.innerHTML = `
+          <table>
+            <thead>
+              <tr>
+                <th>ชื่อ</th>
+                <th>ตำแหน่ง</th>
+                <th>ช่องบริการ</th>
+                <th>เดือน</th>
+                <th>ลิงก์ภาพ</th>
+                <th>คะแนนความพึงพอใจ (%)</th>
+                <th>จัดการ</th>
+              </tr>
+            </thead>
+            <tbody>${rowsHtml}</tbody>
+          </table>
+        `;
+
+        outstandingTableContainer.querySelectorAll('.edit-outstanding-btn').forEach((btn) => {
+          btn.addEventListener('click', () => openOutstandingModal(btn.dataset.id));
+        });
+
+        outstandingTableContainer.querySelectorAll('.delete-outstanding-btn').forEach((btn) => {
+          btn.addEventListener('click', () => openDeleteModal(btn.dataset.id, 'outstanding'));
+        });
+      }
+
+      function updateOutstandingStaffPreview() {
+        const selectedId = outstandingStaffSelect.value;
+        const staff = staffList.find((s) => s.id === selectedId);
+        if (!staff) {
+          outstandingStaffPreview.classList.add('hidden');
+          outstandingStaffPreview.innerHTML = '';
+          return;
+        }
+        outstandingStaffPreview.classList.remove('hidden');
+        outstandingStaffPreview.innerHTML = `
+          <div><strong>ชื่อ-นามสกุล:</strong> ${escapeHtml(staff.name)}</div>
+          <div><strong>ตำแหน่ง:</strong> ${escapeHtml(staff.position)}</div>
+          <div><strong>ช่องบริการ:</strong> ${staff.counter && staff.counter.trim() ? escapeHtml(staff.counter.trim()) : '-'}</div>
+          <div><strong>ลิงก์ภาพ:</strong> ${staff.imageUrl ? escapeHtml(staff.imageUrl) : '-'}</div>
+        `;
+      }
+
+      function renderExternalTab() {
+        if (externalScreens.length === 0) {
+          externalTableContainer.innerHTML = `
+            <div class="empty-state">
+              <p>ยังไม่มีหน้าจอลิงก์ภายนอก</p>
+              <button type="button" class="btn btn-primary" id="emptyExternalAddBtn">+ เพิ่มหน้าจอลิงก์ภายนอก</button>
+            </div>
+          `;
+          const btn = document.getElementById('emptyExternalAddBtn');
+          if (btn) btn.addEventListener('click', () => openExternalModal());
+          return;
+        }
+
+        const rowsHtml = externalScreens.map((screen, idx) => `
+          <tr>
+            <td><strong>หน้าจอที่ ${idx + 3}</strong></td>
+            <td><strong>${escapeHtml(screen.title)}</strong></td>
+            <td>
+              <div class="url-cell" title="${escapeHtml(screen.url)}">
+                ${escapeHtml(screen.url)}
+              </div>
+            </td>
+            <td>
+              <div class="row-actions">
+                <button type="button" class="btn btn-secondary btn-sm edit-external-btn" data-id="${escapeHtml(screen.id)}">แก้ไข</button>
+                <button type="button" class="btn btn-ghost btn-sm delete-external-btn" data-id="${escapeHtml(screen.id)}" style="color: var(--danger);">ลบ</button>
+              </div>
+            </td>
+          </tr>
+        `).join('');
+
+        externalTableContainer.innerHTML = `
+          <table>
+            <thead>
+              <tr>
+                <th>ลำดับหน้าจอ</th>
+                <th>หัวข้อหน้าจอ</th>
+                <th>ลิงก์ภายนอก (URL)</th>
+                <th>จัดการ</th>
+              </tr>
+            </thead>
+            <tbody>${rowsHtml}</tbody>
+          </table>
+        `;
+
+        externalTableContainer.querySelectorAll('.edit-external-btn').forEach((btn) => {
+          btn.addEventListener('click', () => openExternalModal(btn.dataset.id));
+        });
+
+        externalTableContainer.querySelectorAll('.delete-external-btn').forEach((btn) => {
+          btn.addEventListener('click', () => openDeleteModal(btn.dataset.id, 'external'));
+        });
+      }
+
+      function openExternalModal(editId) {
+        externalTitleError.classList.add('hidden');
+        externalUrlError.classList.add('hidden');
+
+        if (editId) {
+          const screen = externalScreens.find((s) => s.id === editId);
+          if (!screen) return;
+          externalModalTitle.textContent = 'แก้ไขหน้าจอลิงก์ภายนอก';
+          externalIdInput.value = screen.id;
+          externalTitleInput.value = screen.title;
+          externalUrlInput.value = screen.url;
+        } else {
+          externalModalTitle.textContent = 'เพิ่มหน้าจอลิงก์ภายนอก';
+          externalIdInput.value = '';
+          externalTitleInput.value = '';
+          externalUrlInput.value = '';
+        }
+
+        externalModal.classList.remove('hidden');
+        externalTitleInput.focus();
+      }
+
+      function closeExternalModal() {
+        externalModal.classList.add('hidden');
+      }
+
+      function openOutstandingModal(editId) {
+        outstandingStaffError.classList.add('hidden');
+        outstandingMonthError.classList.add('hidden');
+        outstandingScoreError.classList.add('hidden');
+
+        if (staffList.length === 0) {
+          outstandingStaffSelect.innerHTML = '<option value="">-- ยังไม่มีข้อมูลเจ้าหน้าที่ กรุณาเพิ่มในตารางข้อมูลเจ้าหน้าที่ก่อน --</option>';
+        } else {
+          outstandingStaffSelect.innerHTML =
+            '<option value="">-- เลือกเจ้าหน้าที่ --</option>' +
+            staffList.map((s) => `<option value="${escapeHtml(s.id)}">${escapeHtml(s.name)} (${escapeHtml(s.position)})</option>`).join('');
+        }
+
+        if (editId) {
+          const item = outstandingList.find((s) => s.id === editId);
+          if (!item) return;
+          outstandingModalTitle.textContent = 'แก้ไขข้อมูลเจ้าหน้าที่ดีเด่นประจำเดือน';
+          outstandingIdInput.value = item.id;
+          outstandingStaffSelect.value = item.staffId || '';
+          outstandingMonthInput.value = item.month || '';
+          outstandingScoreInput.value = item.score;
+        } else {
+          outstandingModalTitle.textContent = 'เพิ่มข้อมูลเจ้าหน้าที่ดีเด่นประจำเดือน';
+          outstandingIdInput.value = '';
+          outstandingStaffSelect.value = '';
+          const now = new Date();
+          outstandingMonthInput.value = `${THAI_MONTHS[now.getMonth()]} ${now.getFullYear() + 543}`;
+          outstandingScoreInput.value = '';
+        }
+
+        updateOutstandingStaffPreview();
+        outstandingModal.classList.remove('hidden');
+        outstandingStaffSelect.focus();
+      }
+
+      function closeOutstandingModal() {
+        outstandingModal.classList.add('hidden');
+      }
+
+      // ==================== EVENT LISTENERS ====================
+      document.getElementById('openAdminBtn').addEventListener('click', () => setView('admin'));
+      document.getElementById('openKioskBtn').addEventListener('click', () => setView('kiosk'));
+
+      tabButtons.forEach((btn) => {
+        btn.addEventListener('click', () => setAdminTab(btn.dataset.tab));
+      });
+
+      document.getElementById('prevMonthBtn').addEventListener('click', () => {
+        calDate.setMonth(calDate.getMonth() - 1);
+        renderCalendar();
+      });
+
+      document.getElementById('nextMonthBtn').addEventListener('click', () => {
+        calDate.setMonth(calDate.getMonth() + 1);
+        renderCalendar();
+      });
+
+      document.getElementById('todayMonthBtn').addEventListener('click', () => {
+        calDate = new Date();
+        calDate.setDate(1);
+        renderCalendar();
+      });
+
+      document.getElementById('sidebarAddStaffBtn').addEventListener('click', () => openStaffModal());
+      document.getElementById('tableAddStaffBtn').addEventListener('click', () => openStaffModal());
+      document.getElementById('closeStaffModalBtn').addEventListener('click', closeStaffModal);
+      document.getElementById('cancelStaffModalBtn').addEventListener('click', closeStaffModal);
+
+      document.getElementById('addDateToFormBtn').addEventListener('click', () => {
+        const val = staffDatePicker.value;
+        if (val && !formDates.includes(val)) {
+          formDates.push(val);
+          formDates.sort();
+          renderModalDates();
+        }
+        staffDatePicker.value = '';
+      });
+
+      staffForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const name = staffNameInput.value.trim();
+        const position = staffPositionInput.value.trim();
+        const counter = staffCounterInput.value.trim();
+        const imageUrl = staffImageInput.value.trim();
+
+        let valid = true;
+        if (!name) {
+          nameError.classList.remove('hidden');
+          valid = false;
+        } else {
+          nameError.classList.add('hidden');
+        }
+
+        if (!position) {
+          positionError.classList.remove('hidden');
+          valid = false;
+        } else {
+          positionError.classList.add('hidden');
+        }
+
+        if (!valid) return;
+
+        const editId = staffIdInput.value;
+        if (editId) {
+          const staff = staffList.find((s) => s.id === editId);
+          if (staff) {
+            staff.name = name;
+            staff.position = position;
+            staff.counter = counter;
+            staff.imageUrl = imageUrl;
+            staff.dates = [...formDates];
+          }
+        } else {
+          staffList.push({
+            id: 'staff_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7),
+            name,
+            position,
+            counter,
+            imageUrl,
+            dates: [...formDates]
+          });
+        }
+
+        saveState();
+        closeStaffModal();
+        renderAdmin();
+      });
+
+      document.getElementById('closeDeleteModalBtn').addEventListener('click', closeDeleteModal);
+      document.getElementById('cancelDeleteBtn').addEventListener('click', closeDeleteModal);
+      document.getElementById('confirmDeleteBtn').addEventListener('click', () => {
+        if (pendingDeleteId) {
+          if (pendingDeleteType === 'outstanding') {
+            outstandingList = outstandingList.filter((s) => s.id !== pendingDeleteId);
+            saveOutstandingState();
+          } else if (pendingDeleteType === 'external') {
+            externalScreens = externalScreens.filter((s) => s.id !== pendingDeleteId);
+            saveExternalScreensState();
+          } else {
+            staffList = staffList.filter((s) => s.id !== pendingDeleteId);
+            if (selectedStaffId === pendingDeleteId) selectedStaffId = null;
+            saveState();
+          }
+          renderAdmin();
+        }
+        closeDeleteModal();
+      });
+
+      document.getElementById('addExternalScreenBtn').addEventListener('click', () => openExternalModal());
+      document.getElementById('closeExternalModalBtn').addEventListener('click', closeExternalModal);
+      document.getElementById('cancelExternalModalBtn').addEventListener('click', closeExternalModal);
+
+      externalForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const title = externalTitleInput.value.trim();
+        const url = externalUrlInput.value.trim();
+
+        let valid = true;
+        if (!title) {
+          externalTitleError.classList.remove('hidden');
+          valid = false;
+        } else {
+          externalTitleError.classList.add('hidden');
+        }
+
+        if (!/^https?:\/\/.+/i.test(url)) {
+          externalUrlError.classList.remove('hidden');
+          valid = false;
+        } else {
+          externalUrlError.classList.add('hidden');
+        }
+
+        if (!valid) return;
+
+        const editId = externalIdInput.value;
+        if (editId) {
+          const screen = externalScreens.find((s) => s.id === editId);
+          if (screen) {
+            screen.title = title;
+            screen.url = url;
+          }
+        } else {
+          externalScreens.push({
+            id: 'ext_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7),
+            title,
+            url
+          });
+        }
+
+        saveExternalScreensState();
+        closeExternalModal();
+        renderAdmin();
+      });
+
+      document.getElementById('saveIntervalBtn').addEventListener('click', () => {
+        const val = parseInt(slideIntervalInput.value, 10);
+        const clamped = isNaN(val) ? 10 : Math.max(3, Math.min(300, val));
+        settings.slideIntervalSec = clamped;
+        slideIntervalInput.value = clamped;
+        saveSettingsState();
+        intervalStatusText.textContent = `บันทึกแล้ว — สลับอัตโนมัติทุก ${clamped} วินาที`;
+      });
+
+      document.getElementById('addOutstandingBtn').addEventListener('click', () => openOutstandingModal());
+      document.getElementById('closeOutstandingModalBtn').addEventListener('click', closeOutstandingModal);
+      document.getElementById('cancelOutstandingModalBtn').addEventListener('click', closeOutstandingModal);
+
+      outstandingStaffSelect.addEventListener('change', updateOutstandingStaffPreview);
+
+      outstandingForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const staffId = outstandingStaffSelect.value;
+        const staff = staffList.find((s) => s.id === staffId);
+        const month = outstandingMonthInput.value.trim();
+        const scoreVal = parseFloat(outstandingScoreInput.value);
+
+        let valid = true;
+        if (!staff) {
+          outstandingStaffError.classList.remove('hidden');
+          valid = false;
+        } else {
+          outstandingStaffError.classList.add('hidden');
+        }
+
+        if (!month) {
+          outstandingMonthError.classList.remove('hidden');
+          valid = false;
+        } else {
+          outstandingMonthError.classList.add('hidden');
+        }
+
+        if (isNaN(scoreVal) || scoreVal < 0 || scoreVal > 100) {
+          outstandingScoreError.classList.remove('hidden');
+          valid = false;
+        } else {
+          outstandingScoreError.classList.add('hidden');
+        }
+
+        if (!valid) return;
+
+        const editId = outstandingIdInput.value;
+        if (editId) {
+          const item = outstandingList.find((s) => s.id === editId);
+          if (item) {
+            item.staffId = staff.id;
+            item.name = staff.name;
+            item.position = staff.position;
+            item.imageUrl = staff.imageUrl || '';
+            item.month = month;
+            item.score = scoreVal;
+          }
+        } else {
+          outstandingList.push({
+            id: 'outstanding_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7),
+            staffId: staff.id,
+            name: staff.name,
+            position: staff.position,
+            imageUrl: staff.imageUrl || '',
+            month,
+            score: scoreVal
+          });
+        }
+
+        saveOutstandingState();
+        closeOutstandingModal();
+        renderAdmin();
+      });
+
+      // Backup & Restore Modal
+      const backupModal = document.getElementById('backupModal');
+      const backupJsonTextarea = document.getElementById('backupJsonTextarea');
+      const backupStatusText = document.getElementById('backupStatusText');
+      const backupErrorText = document.getElementById('backupErrorText');
+
+      function openBackupModal() {
+        const snapshot = {
+          staffList,
+          outstandingList,
+          externalScreens,
+          cardSizes,
+          settings
+        };
+        backupJsonTextarea.value = JSON.stringify(snapshot, null, 2);
+        backupStatusText.classList.add('hidden');
+        backupErrorText.classList.add('hidden');
+        backupModal.classList.remove('hidden');
+      }
+
+      function closeBackupModal() {
+        backupModal.classList.add('hidden');
+      }
+
+      document.getElementById('openBackupModalBtn').addEventListener('click', openBackupModal);
+      document.getElementById('closeBackupModalBtn').addEventListener('click', closeBackupModal);
+
+      document.getElementById('copyBackupBtn').addEventListener('click', () => {
+        backupJsonTextarea.select();
+        try {
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(backupJsonTextarea.value);
+          } else {
+            document.execCommand('copy');
+          }
+          backupErrorText.classList.add('hidden');
+          backupStatusText.textContent = 'คัดลอกข้อมูลสำรองเรียบร้อยแล้ว';
+          backupStatusText.classList.remove('hidden');
+        } catch (e) {
+          backupErrorText.textContent = 'กรุณากด Ctrl+C เพื่อคัดลอกข้อความในช่องด้านบน';
+          backupErrorText.classList.remove('hidden');
+        }
+      });
+
+      document.getElementById('restoreBackupBtn').addEventListener('click', () => {
+        try {
+          const parsed = JSON.parse(backupJsonTextarea.value);
+          if (!parsed || typeof parsed !== 'object') throw new Error('invalid');
+          if (Array.isArray(parsed.staffList)) {
+            staffList = parsed.staffList;
+            saveState();
+          }
+          if (Array.isArray(parsed.outstandingList)) {
+            outstandingList = parsed.outstandingList;
+            saveOutstandingState();
+          }
+          if (Array.isArray(parsed.externalScreens)) {
+            externalScreens = parsed.externalScreens;
+            saveExternalScreensState();
+          }
+          if (parsed.cardSizes && typeof parsed.cardSizes === 'object') {
+            cardSizes = parsed.cardSizes;
+            saveCardSizesState();
+          }
+          if (parsed.settings && typeof parsed.settings.slideIntervalSec === 'number') {
+            settings = { slideIntervalSec: Math.max(3, Math.min(300, Math.round(parsed.settings.slideIntervalSec))) };
+            saveSettingsState();
+          }
+          backupErrorText.classList.add('hidden');
+          backupStatusText.textContent = 'กู้คืนข้อมูลเรียบร้อยแล้ว';
+          backupStatusText.classList.remove('hidden');
+          renderAdmin();
+        } catch (e) {
+          backupStatusText.classList.add('hidden');
+          backupErrorText.textContent = 'รูปแบบข้อมูล JSON ไม่ถูกต้อง กรุณาตรวจสอบข้อความที่วางอีกครั้ง';
+          backupErrorText.classList.remove('hidden');
+        }
+      });
+
+      // Init
+      bindCardResizeHandles(kioskView);
+      updateClock();
+      setInterval(updateClock, 1000);
+      setView('kiosk');
+    })();
+  </script>
+</body>
+</html>
