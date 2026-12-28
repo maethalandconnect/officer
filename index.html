@@ -235,9 +235,75 @@
       transform: rotate(45deg);
     }
 
-    .kiosk-admin-btn:focus-visible {
+    .kiosk-admin-btn:focus-visible,
+    .kiosk-lock-btn:focus-visible {
       outline: 2px solid var(--kiosk-accent);
       outline-offset: 2px;
+    }
+
+    .kiosk-lock-btn {
+      position: fixed;
+      top: 16px;
+      right: 62px;
+      z-index: 10;
+      width: 38px;
+      height: 38px;
+      padding: 0;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(255, 255, 255, 0.72);
+      color: var(--kiosk-muted);
+      border: 1px solid rgba(148, 163, 184, 0.35);
+      border-radius: 50%;
+      cursor: pointer;
+      backdrop-filter: blur(8px);
+      transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .kiosk-lock-btn svg {
+      width: 18px;
+      height: 18px;
+      display: block;
+    }
+
+    .kiosk-lock-btn:hover {
+      background: #ffffff;
+      color: var(--kiosk-ink);
+      border-color: var(--kiosk-accent);
+    }
+
+    .kiosk-lock-btn.unlocked {
+      background: #fef3c7;
+      color: #b45309;
+      border-color: #f59e0b;
+      box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.22);
+    }
+
+    .kiosk-screen:not(.layout-locked) .kiosk-movable {
+      cursor: grab;
+      touch-action: none;
+    }
+
+    .kiosk-screen:not(.layout-locked) .kiosk-movable:hover {
+      outline: 2px dashed rgba(99, 102, 241, 0.55);
+      outline-offset: 4px;
+    }
+
+    .kiosk-movable.is-dragging {
+      cursor: grabbing !important;
+      animation: none !important;
+      transition: none !important;
+      user-select: none;
+      z-index: 15;
+    }
+
+    .kiosk-movable.is-dragging iframe {
+      pointer-events: none;
+    }
+
+    .kiosk-screen.layout-locked .resize-handle {
+      display: none !important;
     }
 
     .kiosk-slide {
@@ -1232,7 +1298,18 @@
 <body>
 
   <!-- ==================== FRONT-END: KIOSK SCREEN ==================== -->
-  <section id="kioskView" class="kiosk-screen" aria-label="หน้าจอตู้คีออส">
+  <section id="kioskView" class="kiosk-screen layout-locked" aria-label="หน้าจอตู้คีออส">
+    <button type="button" id="toggleLockBtn" class="kiosk-lock-btn" aria-label="ปลดล็อกเพื่อจัดวางตำแหน่ง" title="ล็อกตำแหน่งอยู่ (คลิกเพื่อปลดล็อกและจัดวาง)">
+      <svg id="lockIconLocked" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+        <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+      </svg>
+      <svg id="lockIconUnlocked" class="hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+        <path d="M7 11V7a5 5 0 0 1 9.9-1"></path>
+      </svg>
+    </button>
+
     <button type="button" id="openAdminBtn" class="kiosk-admin-btn" aria-label="ระบบหลังบ้าน" title="ระบบหลังบ้าน">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
         <circle cx="12" cy="12" r="3"></circle>
@@ -1243,8 +1320,8 @@
     <!-- SLIDE 1: LUNCH DUTY STAFF -->
     <div id="kioskSlide1" class="kiosk-slide">
       <header class="kiosk-header">
-        <div class="kiosk-highlight-badge">บริการไม่หยุดพักเที่ยง</div>
-        <div class="kiosk-banner">
+        <div class="kiosk-highlight-badge kiosk-movable" data-pos-key="pos_badge1">บริการไม่หยุดพักเที่ยง</div>
+        <div class="kiosk-banner kiosk-movable" data-pos-key="pos_banner1">
           <span class="kiosk-dot" aria-hidden="true"></span>
           <h1>เจ้าหน้าที่ให้บริการช่วงเวลา 12.00 - 12.59</h1>
         </div>
@@ -1255,7 +1332,7 @@
     <!-- SLIDE 2: OUTSTANDING STAFF OF THE MONTH -->
     <div id="kioskSlide2" class="kiosk-slide hidden">
       <header class="kiosk-header">
-        <div class="kiosk-highlight-badge outstanding-badge">เจ้าหน้าที่ดีเด่นประจำเดือน</div>
+        <div class="kiosk-highlight-badge outstanding-badge kiosk-movable" data-pos-key="pos_badge2">เจ้าหน้าที่ดีเด่นประจำเดือน</div>
       </header>
       <main class="kiosk-main" id="kioskOutstandingContainer"></main>
     </div>
@@ -1264,7 +1341,7 @@
     <div id="kioskExternalSlidesContainer" style="width: 100%;"></div>
 
     <footer class="kiosk-footer">
-      <div id="clockCard" class="digital-clock-box kiosk-resizable-card" data-card-key="clock_box" aria-live="off">
+      <div id="clockCard" class="digital-clock-box kiosk-resizable-card kiosk-movable" data-card-key="clock_box" data-pos-key="pos_clock_box" aria-live="off">
         <div id="clockTime" class="digital-clock-time">00:00:00</div>
         <div id="clockDate" class="digital-clock-date"></div>
       </div>
@@ -1286,6 +1363,7 @@
             <button type="button" class="tab-btn" data-tab="outstanding" role="tab" aria-selected="false">เจ้าหน้าที่ดีเด่นประจำเดือน</button>
             <button type="button" class="tab-btn" data-tab="external" role="tab" aria-selected="false">หน้าจอลิงก์ภายนอก</button>
           </div>
+          <button type="button" id="openSheetsModalBtn" class="btn btn-secondary">เชื่อมต่อ Google Sheets</button>
           <button type="button" id="openBackupModalBtn" class="btn btn-secondary">สำรอง / กู้คืนข้อมูล</button>
           <button type="button" id="openKioskBtn" class="btn btn-primary">แสดงหน้าจอตู้คีออส</button>
         </div>
@@ -1466,6 +1544,43 @@
     </div>
   </div>
 
+  <!-- ==================== MODAL: GOOGLE SHEETS SYNC ==================== -->
+  <div id="sheetsModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="sheetsModalTitle">
+    <div class="modal" style="max-width: 600px;">
+      <div class="modal-header">
+        <h3 id="sheetsModalTitle">เชื่อมต่อฐานข้อมูล Google Sheets</h3>
+        <button type="button" id="closeSheetsModalBtn" class="btn btn-ghost" aria-label="ปิด">✕</button>
+      </div>
+      <div class="modal-body" style="max-height: 75vh; overflow-y: auto;">
+        <div class="form-group">
+          <label for="sheetsIdInput">Google Sheet ID</label>
+          <input type="text" id="sheetsIdInput" class="form-input" value="13ZpF9zgBBwTArr5Yc7Rw3_j5ef3sjSVDoDJ8oZzjm9g">
+        </div>
+        <div class="form-group">
+          <label for="sheetsWebAppUrlInput">Google Apps Script Web App URL (สำหรับซิงก์ข้อมูล 2 ทาง อัตโนมัติ)</label>
+          <input type="url" id="sheetsWebAppUrlInput" class="form-input" placeholder="วางลิงก์ https://script.google.com/macros/s/.../exec">
+        </div>
+        <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+          <button type="button" id="saveSheetsConfigBtn" class="btn btn-primary btn-sm">บันทึกการตั้งค่า</button>
+          <button type="button" id="pullFromSheetsBtn" class="btn btn-secondary btn-sm">ดึงข้อมูลจาก Google Sheet</button>
+          <button type="button" id="pushToSheetsBtn" class="btn btn-secondary btn-sm">บันทึกลง Google Sheet</button>
+        </div>
+        <div id="sheetsStatusText" class="backup-status hidden"></div>
+        <div id="sheetsErrorText" class="form-error hidden"></div>
+        <div class="form-group" style="margin-top: 8px;">
+          <label for="appsScriptCodeArea">โค้ด Google Apps Script (นำไปวางใน ส่วนขยาย → Apps Script ของ Google Sheet แล้วกด Deploy เป็น Web App สิทธิ์ Anyone)</label>
+          <textarea id="appsScriptCodeArea" class="backup-textarea" readonly spellcheck="false" style="min-height: 140px;"></textarea>
+          <div>
+            <button type="button" id="copyAppsScriptBtn" class="btn btn-secondary btn-sm">คัดลอกโค้ด Apps Script</button>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" id="doneSheetsModalBtn" class="btn btn-secondary">ปิด</button>
+      </div>
+    </div>
+  </div>
+
   <!-- ==================== MODAL: BACKUP / RESTORE DATA ==================== -->
   <div id="backupModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="backupModalTitle">
     <div class="modal" style="max-width: 560px;">
@@ -1515,6 +1630,9 @@
       const SETTINGS_STORAGE_KEY = 'lunch_kiosk_settings_v1';
       const EXTERNAL_SCREENS_STORAGE_KEY = 'lunch_kiosk_external_screens_v1';
       const CARD_SIZES_STORAGE_KEY = 'lunch_kiosk_card_sizes_v1';
+      const POSITIONS_STORAGE_KEY = 'lunch_kiosk_positions_v1';
+      const SHEETS_CONFIG_KEY = 'lunch_kiosk_sheets_config_v1';
+      const DEFAULT_SHEET_ID = '13ZpF9zgBBwTArr5Yc7Rw3_j5ef3sjSVDoDJ8oZzjm9g';
       const DEFAULT_EXTERNAL_SCREENS = [
         {
           id: 'ext_default_satisfaction',
@@ -1957,10 +2075,10 @@
           return `
             <div class="kiosk-slide kiosk-external-slide hidden" data-screen-id="${escapeHtml(screen.id)}">
               <header class="kiosk-header">
-                <div class="kiosk-highlight-badge external-badge">${escapeHtml(screen.title)}</div>
+                <div class="kiosk-highlight-badge external-badge kiosk-movable" data-pos-key="pos_ext_badge_${escapeHtml(screen.id)}">${escapeHtml(screen.title)}</div>
               </header>
               <main class="kiosk-main" style="max-width: 1080px;">
-                <div class="kiosk-external-frame-wrap kiosk-resizable-card" data-card-key="${escapeHtml(cardKey)}" ${getCardStyleAttr(cardKey)}>
+                <div class="kiosk-external-frame-wrap kiosk-resizable-card kiosk-movable" data-card-key="${escapeHtml(cardKey)}" data-pos-key="pos_${escapeHtml(cardKey)}" ${getCardStyleAttr(cardKey)}>
                   <iframe class="kiosk-external-iframe" src="${escapeHtml(screen.url)}" title="${escapeHtml(screen.title)}" loading="lazy" allowfullscreen></iframe>
                   ${getResizeHandleHtml()}
                 </div>
@@ -1969,6 +2087,7 @@
           `;
         }).join('');
         bindCardResizeHandles(kioskExternalSlidesContainer);
+        bindMovableElements(kioskExternalSlidesContainer);
       }
 
       // ==================== RENDER KIOSK ====================
@@ -1996,7 +2115,7 @@
           const savedSz = getSavedCardSize(cardKey);
           const photoStyle = savedSz && typeof savedSz.width === 'number' ? `style="max-width: ${Math.round(savedSz.width * 0.72)}px;"` : '';
           return `
-            <article class="kiosk-staff-card kiosk-resizable-card" data-card-key="${escapeHtml(cardKey)}" ${getCardStyleAttr(cardKey)}>
+            <article class="kiosk-staff-card kiosk-resizable-card kiosk-movable" data-card-key="${escapeHtml(cardKey)}" data-pos-key="pos_${escapeHtml(cardKey)}" ${getCardStyleAttr(cardKey)}>
               <div class="kiosk-photo-frame" ${photoStyle}>
                 ${hasImg
                   ? `<img src="${escapeHtml(resolvedImg)}" alt="${escapeHtml(staff.name)}" referrerpolicy="no-referrer" onerror="this.style.display='none'; this.nextElementSibling.classList.remove('hidden');">`
@@ -2022,6 +2141,7 @@
 
         kioskStaffContainer.innerHTML = `<div class="kiosk-staff-grid">${cardsHtml}</div>`;
         bindCardResizeHandles(kioskStaffContainer);
+        bindMovableElements(kioskStaffContainer);
       }
 
       function getOutstandingStaffData(item) {
@@ -2062,7 +2182,7 @@
           const savedSz = getSavedCardSize(cardKey);
           const photoStyle = savedSz && typeof savedSz.width === 'number' ? `style="max-width: ${Math.round(savedSz.width * 0.72)}px;"` : '';
           return `
-            <article class="kiosk-staff-card kiosk-resizable-card" data-card-key="${escapeHtml(cardKey)}" ${getCardStyleAttr(cardKey)}>
+            <article class="kiosk-staff-card kiosk-resizable-card kiosk-movable" data-card-key="${escapeHtml(cardKey)}" data-pos-key="pos_${escapeHtml(cardKey)}" ${getCardStyleAttr(cardKey)}>
               <div class="kiosk-photo-frame" ${photoStyle}>
                 ${hasImg
                   ? `<img src="${escapeHtml(resolvedImg)}" alt="${escapeHtml(info.name)}" referrerpolicy="no-referrer" onerror="this.style.display='none'; this.nextElementSibling.classList.remove('hidden');">`
@@ -2093,6 +2213,7 @@
 
         kioskOutstandingContainer.innerHTML = `<div class="kiosk-staff-grid">${cardsHtml}</div>`;
         bindCardResizeHandles(kioskOutstandingContainer);
+        bindMovableElements(kioskOutstandingContainer);
       }
 
       // ==================== RENDER ADMIN ====================
@@ -2942,11 +3063,344 @@
         }
       });
 
+      // ==================== MOVABLE ELEMENTS & LOCK BUTTON ====================
+      let isLayoutLocked = true;
+      let cardPositions = loadPositionsState();
+      let sheetsConfig = loadSheetsConfig();
+
+      function loadPositionsState() {
+        try {
+          const raw = localStorage.getItem(POSITIONS_STORAGE_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (parsed && typeof parsed === 'object') return parsed;
+          }
+        } catch (e) {}
+        return {};
+      }
+
+      function savePositionsState() {
+        try {
+          localStorage.setItem(POSITIONS_STORAGE_KEY, JSON.stringify(cardPositions));
+        } catch (e) {}
+      }
+
+      function loadSheetsConfig() {
+        try {
+          const raw = localStorage.getItem(SHEETS_CONFIG_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (parsed && typeof parsed === 'object') {
+              return {
+                sheetId: parsed.sheetId || DEFAULT_SHEET_ID,
+                webAppUrl: parsed.webAppUrl || ''
+              };
+            }
+          }
+        } catch (e) {}
+        return { sheetId: DEFAULT_SHEET_ID, webAppUrl: '' };
+      }
+
+      function saveSheetsConfig() {
+        try {
+          localStorage.setItem(SHEETS_CONFIG_KEY, JSON.stringify(sheetsConfig));
+        } catch (e) {}
+      }
+
+      function applyPositionToEl(el, posKey) {
+        const pos = cardPositions[posKey];
+        if (pos && typeof pos.x === 'number' && typeof pos.y === 'number') {
+          el.style.transform = `translate(${pos.x}px, ${pos.y}px)`;
+        } else {
+          el.style.transform = '';
+        }
+      }
+
+      function bindMovableElements(container) {
+        container.querySelectorAll('.kiosk-movable').forEach((el) => {
+          const posKey = el.dataset.posKey;
+          if (!posKey) return;
+          applyPositionToEl(el, posKey);
+          if (el.dataset.moveBound === '1') return;
+          el.dataset.moveBound = '1';
+
+          el.addEventListener('dblclick', (e) => {
+            if (isLayoutLocked) return;
+            if (e.target.closest('.resize-handle') || e.target.closest('button')) return;
+            delete cardPositions[posKey];
+            el.style.transform = '';
+            savePositionsState();
+          });
+
+          el.addEventListener('pointerdown', (e) => {
+            if (isLayoutLocked) return;
+            if (e.target.closest('.resize-handle') || e.target.closest('button')) return;
+            e.preventDefault();
+            const startX = e.clientX;
+            const startY = e.clientY;
+            const orig = cardPositions[posKey] || { x: 0, y: 0 };
+
+            el.classList.add('is-dragging');
+            el.setPointerCapture(e.pointerId);
+
+            const onPointerMove = (moveEvent) => {
+              const nx = Math.round(orig.x + (moveEvent.clientX - startX));
+              const ny = Math.round(orig.y + (moveEvent.clientY - startY));
+              cardPositions[posKey] = { x: nx, y: ny };
+              el.style.transform = `translate(${nx}px, ${ny}px)`;
+            };
+
+            const onPointerUp = () => {
+              el.classList.remove('is-dragging');
+              el.removeEventListener('pointermove', onPointerMove);
+              el.removeEventListener('pointerup', onPointerUp);
+              el.removeEventListener('pointercancel', onPointerUp);
+              savePositionsState();
+            };
+
+            el.addEventListener('pointermove', onPointerMove);
+            el.addEventListener('pointerup', onPointerUp);
+            el.addEventListener('pointercancel', onPointerUp);
+          });
+        });
+      }
+
+      const toggleLockBtn = document.getElementById('toggleLockBtn');
+      const lockIconLocked = document.getElementById('lockIconLocked');
+      const lockIconUnlocked = document.getElementById('lockIconUnlocked');
+
+      function updateLockUi() {
+        kioskView.classList.toggle('layout-locked', isLayoutLocked);
+        toggleLockBtn.classList.toggle('unlocked', !isLayoutLocked);
+        lockIconLocked.classList.toggle('hidden', !isLayoutLocked);
+        lockIconUnlocked.classList.toggle('hidden', isLayoutLocked);
+        toggleLockBtn.title = isLayoutLocked
+          ? 'ล็อกตำแหน่งอยู่ (คลิกเพื่อปลดล็อกและจัดวาง)'
+          : 'ปลดล็อกแล้ว — ลากการ์ดหรือข้อความเพื่อจัดวาง (คลิกอีกครั้งเพื่อล็อก)';
+      }
+
+      toggleLockBtn.addEventListener('click', () => {
+        isLayoutLocked = !isLayoutLocked;
+        updateLockUi();
+        if (!isLayoutLocked) {
+          stopSlideRotation();
+        } else if (currentView === 'kiosk') {
+          startSlideRotation();
+        }
+      });
+
+      // ==================== GOOGLE SHEETS SYNC ====================
+      const sheetsModal = document.getElementById('sheetsModal');
+      const sheetsIdInput = document.getElementById('sheetsIdInput');
+      const sheetsWebAppUrlInput = document.getElementById('sheetsWebAppUrlInput');
+      const sheetsStatusText = document.getElementById('sheetsStatusText');
+      const sheetsErrorText = document.getElementById('sheetsErrorText');
+      const appsScriptCodeArea = document.getElementById('appsScriptCodeArea');
+
+      function getFullSnapshot() {
+        return {
+          staffList,
+          outstandingList,
+          externalScreens,
+          cardSizes,
+          cardPositions,
+          settings
+        };
+      }
+
+      function applyFullSnapshot(parsed) {
+        if (!parsed || typeof parsed !== 'object') return false;
+        if (Array.isArray(parsed.staffList)) { staffList = parsed.staffList; saveState(); }
+        if (Array.isArray(parsed.outstandingList)) { outstandingList = parsed.outstandingList; saveOutstandingState(); }
+        if (Array.isArray(parsed.externalScreens)) { externalScreens = parsed.externalScreens; saveExternalScreensState(); }
+        if (parsed.cardSizes && typeof parsed.cardSizes === 'object') { cardSizes = parsed.cardSizes; saveCardSizesState(); }
+        if (parsed.cardPositions && typeof parsed.cardPositions === 'object') { cardPositions = parsed.cardPositions; savePositionsState(); }
+        if (parsed.settings && typeof parsed.settings.slideIntervalSec === 'number') {
+          settings = { slideIntervalSec: Math.max(3, Math.min(300, Math.round(parsed.settings.slideIntervalSec))) };
+          saveSettingsState();
+        }
+        return true;
+      }
+
+      function buildAppsScriptSnippet(sheetId) {
+        return `const SHEET_ID = '${sheetId || DEFAULT_SHEET_ID}';
+const TAB_NAME = 'kiosk_db';
+
+function getOrCreateSheet() {
+  const ss = SpreadsheetApp.openById(SHEET_ID);
+  let sheet = ss.getSheetByName(TAB_NAME);
+  if (!sheet) {
+    sheet = ss.insertSheet(TAB_NAME);
+    sheet.getRange('A1').setValue('{}');
+  }
+  return sheet;
+}
+
+function doGet() {
+  const sheet = getOrCreateSheet();
+  const raw = sheet.getRange('A1').getValue() || '{}';
+  return ContentService.createTextOutput(raw).setMimeType(ContentService.MimeType.JSON);
+}
+
+function doPost(e) {
+  const sheet = getOrCreateSheet();
+  const payload = e.postData && e.postData.contents ? e.postData.contents : '{}';
+  sheet.getRange('A1').setValue(payload);
+  return ContentService.createTextOutput(JSON.stringify({ status: 'ok' })).setMimeType(ContentService.MimeType.JSON);
+}`;
+      }
+
+      function openSheetsModal() {
+        sheetsIdInput.value = sheetsConfig.sheetId || DEFAULT_SHEET_ID;
+        sheetsWebAppUrlInput.value = sheetsConfig.webAppUrl || '';
+        appsScriptCodeArea.value = buildAppsScriptSnippet(sheetsIdInput.value.trim());
+        sheetsStatusText.classList.add('hidden');
+        sheetsErrorText.classList.add('hidden');
+        sheetsModal.classList.remove('hidden');
+      }
+
+      function closeSheetsModal() {
+        sheetsModal.classList.add('hidden');
+      }
+
+      async function pullFromGoogleSheets(silent = false) {
+        const url = (sheetsConfig.webAppUrl || '').trim();
+        const sheetId = (sheetsConfig.sheetId || DEFAULT_SHEET_ID).trim();
+        try {
+          let parsed = null;
+          if (url) {
+            const res = await fetch(url);
+            if (!res.ok) throw new Error('HTTP ' + res.status);
+            parsed = await res.json();
+          } else if (sheetId) {
+            const gvizUrl = `about:invalid#zPythonSafez`;
+            const res = await fetch(gvizUrl);
+            if (!res.ok) throw new Error('HTTP ' + res.status);
+            const text = await res.text();
+            const match = text.match(/google\.visualization\.Query\.setResponse\(([\s\S]+)\);?/);
+            if (!match) throw new Error('ไม่พบข้อมูลในชีต kiosk_db');
+            const gviz = JSON.parse(match[1]);
+            const cellVal = gviz?.table?.rows?.[0]?.c?.[0]?.v;
+            if (cellVal) parsed = JSON.parse(cellVal);
+          }
+          if (parsed && applyFullSnapshot(parsed)) {
+            if (currentView === 'kiosk') {
+              renderKiosk();
+              renderKioskOutstanding();
+              renderKioskExternalSlides();
+              bindCardResizeHandles(kioskView);
+              bindMovableElements(kioskView);
+            } else {
+              renderAdmin();
+            }
+            if (!silent) {
+              sheetsErrorText.classList.add('hidden');
+              sheetsStatusText.textContent = 'ดึงข้อมูลจาก Google Sheet เรียบร้อยแล้ว';
+              sheetsStatusText.classList.remove('hidden');
+            }
+          } else if (!silent) {
+            sheetsErrorText.classList.add('hidden');
+            sheetsStatusText.textContent = 'เชื่อมต่อสำเร็จ แต่ยังไม่มีข้อมูลบันทึกอยู่ใน Google Sheet';
+            sheetsStatusText.classList.remove('hidden');
+          }
+        } catch (err) {
+          if (!silent) {
+            sheetsStatusText.classList.add('hidden');
+            sheetsErrorText.textContent = 'ไม่สามารถดึงข้อมูลจาก Google Sheet ได้ กรุณาตรวจสอบ Web App URL หรือสิทธิ์การแชร์ของไฟล์';
+            sheetsErrorText.classList.remove('hidden');
+          }
+        }
+      }
+
+      async function pushToGoogleSheets(silent = false) {
+        const url = (sheetsConfig.webAppUrl || '').trim();
+        if (!url) {
+          if (!silent) {
+            sheetsStatusText.classList.add('hidden');
+            sheetsErrorText.textContent = 'กรุณาระบุ Google Apps Script Web App URL ก่อนบันทึกข้อมูลลง Google Sheet';
+            sheetsErrorText.classList.remove('hidden');
+          }
+          return;
+        }
+        try {
+          await fetch(url, {
+            method: 'POST',
+            mode: 'no-cors',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify(getFullSnapshot())
+          });
+          if (!silent) {
+            sheetsErrorText.classList.add('hidden');
+            sheetsStatusText.textContent = 'ส่งข้อมูลไปบันทึกบน Google Sheet เรียบร้อยแล้ว';
+            sheetsStatusText.classList.remove('hidden');
+          }
+        } catch (err) {
+          if (!silent) {
+            sheetsStatusText.classList.add('hidden');
+            sheetsErrorText.textContent = 'ไม่สามารถส่งข้อมูลไปบันทึกบน Google Sheet ได้';
+            sheetsErrorText.classList.remove('hidden');
+          }
+        }
+      }
+
+      document.getElementById('openSheetsModalBtn').addEventListener('click', openSheetsModal);
+      document.getElementById('closeSheetsModalBtn').addEventListener('click', closeSheetsModal);
+      document.getElementById('doneSheetsModalBtn').addEventListener('click', closeSheetsModal);
+
+      sheetsIdInput.addEventListener('input', () => {
+        appsScriptCodeArea.value = buildAppsScriptSnippet(sheetsIdInput.value.trim());
+      });
+
+      document.getElementById('saveSheetsConfigBtn').addEventListener('click', () => {
+        sheetsConfig.sheetId = sheetsIdInput.value.trim() || DEFAULT_SHEET_ID;
+        sheetsConfig.webAppUrl = sheetsWebAppUrlInput.value.trim();
+        saveSheetsConfig();
+        sheetsErrorText.classList.add('hidden');
+        sheetsStatusText.textContent = 'บันทึกการตั้งค่า Google Sheets เรียบร้อยแล้ว';
+        sheetsStatusText.classList.remove('hidden');
+      });
+
+      document.getElementById('pullFromSheetsBtn').addEventListener('click', () => {
+        sheetsConfig.sheetId = sheetsIdInput.value.trim() || DEFAULT_SHEET_ID;
+        sheetsConfig.webAppUrl = sheetsWebAppUrlInput.value.trim();
+        saveSheetsConfig();
+        pullFromGoogleSheets(false);
+      });
+
+      document.getElementById('pushToSheetsBtn').addEventListener('click', () => {
+        sheetsConfig.sheetId = sheetsIdInput.value.trim() || DEFAULT_SHEET_ID;
+        sheetsConfig.webAppUrl = sheetsWebAppUrlInput.value.trim();
+        saveSheetsConfig();
+        pushToGoogleSheets(false);
+      });
+
+      document.getElementById('copyAppsScriptBtn').addEventListener('click', () => {
+        appsScriptCodeArea.select();
+        try {
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(appsScriptCodeArea.value);
+          } else {
+            document.execCommand('copy');
+          }
+          sheetsErrorText.classList.add('hidden');
+          sheetsStatusText.textContent = 'คัดลอกโค้ด Apps Script เรียบร้อยแล้ว';
+          sheetsStatusText.classList.remove('hidden');
+        } catch (e) {
+          sheetsErrorText.textContent = 'กรุณากด Ctrl+C เพื่อคัดลอกโค้ดในช่องด้านบน';
+          sheetsErrorText.classList.remove('hidden');
+        }
+      });
+
       // Init
+      updateLockUi();
       bindCardResizeHandles(kioskView);
+      bindMovableElements(kioskView);
       updateClock();
       setInterval(updateClock, 1000);
       setView('kiosk');
+      if (sheetsConfig.webAppUrl) {
+        pullFromGoogleSheets(true);
+      }
     })();
   </script>
 </body>
