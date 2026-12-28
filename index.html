@@ -303,7 +303,8 @@
     }
 
     .kiosk-screen.layout-locked .resize-handle,
-    .kiosk-screen.layout-locked .banner-edit-toolbar {
+    .kiosk-screen.layout-locked .banner-edit-toolbar,
+    .kiosk-screen.layout-locked .clock-edit-toolbar {
       display: none !important;
     }
 
@@ -638,8 +639,8 @@
     .kiosk-external-frame-wrap {
       width: 100%;
       max-width: 1080px;
-      height: 52vh;
-      min-height: 360px;
+      height: 82vh;
+      min-height: 240px;
       background: var(--kiosk-surface);
       border: 2px solid var(--kiosk-border);
       border-radius: 24px;
@@ -659,6 +660,200 @@
     .kiosk-highlight-badge.external-badge {
       background: linear-gradient(135deg, #0d9488 0%, #0284c7 55%, #4f46e5 100%);
       box-shadow: 0 10px 28px rgba(13, 148, 136, 0.28), 0 0 0 4px rgba(255, 255, 255, 0.75);
+    }
+
+    /* Full-screen Vertical Smartphone-style Clock Slide (Slide 4) */
+    .kiosk-fullscreen-clock-slide {
+      flex: 1;
+      width: 100%;
+      min-height: calc(100vh - 56px);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 24px;
+      text-align: center;
+      padding: 16px;
+    }
+
+    .phone-clock-date {
+      font-size: clamp(22px, 3.8vw, 38px);
+      font-weight: 600;
+      color: var(--kiosk-muted);
+      letter-spacing: 0.02em;
+      background: var(--kiosk-surface);
+      border: 1px solid var(--kiosk-border);
+      padding: 12px 32px;
+      border-radius: 999px;
+      backdrop-filter: blur(14px);
+      box-shadow: 0 10px 28px rgba(99, 102, 241, 0.1);
+    }
+
+    .phone-clock-stack {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      line-height: 0.9;
+      user-select: none;
+    }
+
+    .phone-clock-hh,
+    .phone-clock-mm {
+      font-family: "Orbitron", var(--mono);
+      font-size: clamp(112px, 30vw, 260px);
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      font-variant-numeric: tabular-nums;
+      background: linear-gradient(155deg, #1e293b 0%, #4f46e5 52%, #0284c7 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      filter: drop-shadow(0 12px 24px rgba(79, 70, 229, 0.16));
+    }
+
+    .phone-clock-mm {
+      background: linear-gradient(155deg, #4f46e5 0%, #0284c7 55%, #0ea5e9 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .phone-clock-ss-pill {
+      margin-top: 8px;
+      font-family: "Orbitron", var(--mono);
+      font-size: clamp(22px, 4vw, 36px);
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      font-variant-numeric: tabular-nums;
+      color: var(--kiosk-accent);
+      background: var(--kiosk-surface);
+      border: 1px solid var(--kiosk-border);
+      padding: 8px 26px;
+      border-radius: 999px;
+      backdrop-filter: blur(12px);
+      box-shadow: 0 8px 22px rgba(99, 102, 241, 0.12);
+    }
+
+    .phone-clock-colon {
+      display: none;
+      font-family: "Orbitron", var(--mono);
+      font-size: clamp(72px, 16vw, 170px);
+      font-weight: 800;
+      line-height: 0.9;
+      margin: 0 4px;
+      color: var(--kiosk-accent);
+    }
+
+    .clock-edit-toolbar {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(255, 255, 255, 0.96);
+      border: 1px solid rgba(99, 102, 241, 0.35);
+      border-radius: 999px;
+      padding: 6px 14px;
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.12);
+      z-index: 12;
+    }
+
+    /* Horizontal layout for Slide 4 Clock */
+    .kiosk-fullscreen-clock-slide.layout-horizontal .phone-clock-stack {
+      flex-direction: row;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .kiosk-fullscreen-clock-slide.layout-horizontal .phone-clock-hh,
+    .kiosk-fullscreen-clock-slide.layout-horizontal .phone-clock-mm {
+      font-size: clamp(72px, 16vw, 170px);
+    }
+
+    .kiosk-fullscreen-clock-slide.layout-horizontal .phone-clock-colon {
+      display: inline-block;
+    }
+
+    .kiosk-fullscreen-clock-slide.layout-horizontal .phone-clock-ss-pill {
+      margin-top: 0;
+      margin-left: 10px;
+    }
+
+    /* Theme: Minimal Dark */
+    .kiosk-fullscreen-clock-slide.clock-style-minimal-dark {
+      background: linear-gradient(160deg, #0f172a 0%, #1e293b 100%);
+      border-radius: 28px;
+    }
+
+    .kiosk-fullscreen-clock-slide.clock-style-minimal-dark .phone-clock-date {
+      background: rgba(255, 255, 255, 0.08);
+      border-color: rgba(255, 255, 255, 0.14);
+      color: #cbd5e1;
+    }
+
+    .kiosk-fullscreen-clock-slide.clock-style-minimal-dark .phone-clock-hh,
+    .kiosk-fullscreen-clock-slide.clock-style-minimal-dark .phone-clock-mm {
+      background: none;
+      -webkit-text-fill-color: #f8fafc;
+      color: #f8fafc;
+      filter: drop-shadow(0 8px 24px rgba(0, 0, 0, 0.4));
+    }
+
+    .kiosk-fullscreen-clock-slide.clock-style-minimal-dark .phone-clock-colon {
+      color: #94a3b8;
+    }
+
+    .kiosk-fullscreen-clock-slide.clock-style-minimal-dark .phone-clock-ss-pill {
+      background: rgba(255, 255, 255, 0.1);
+      border-color: rgba(255, 255, 255, 0.16);
+      color: #38bdf8;
+    }
+
+    /* Theme: Neon Glow */
+    .kiosk-fullscreen-clock-slide.clock-style-neon-glow {
+      background: radial-gradient(circle at 50% 40%, #1e1b4b 0%, #090d16 100%);
+      border-radius: 28px;
+    }
+
+    .kiosk-fullscreen-clock-slide.clock-style-neon-glow .phone-clock-date {
+      background: rgba(56, 189, 248, 0.12);
+      border-color: rgba(56, 189, 248, 0.4);
+      color: #e0f2fe;
+    }
+
+    .kiosk-fullscreen-clock-slide.clock-style-neon-glow .phone-clock-hh,
+    .kiosk-fullscreen-clock-slide.clock-style-neon-glow .phone-clock-mm {
+      background: linear-gradient(180deg, #38bdf8 0%, #a855f7 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      filter: drop-shadow(0 0 28px rgba(56, 189, 248, 0.55));
+    }
+
+    .kiosk-fullscreen-clock-slide.clock-style-neon-glow .phone-clock-colon {
+      color: #38bdf8;
+      text-shadow: 0 0 18px rgba(56, 189, 248, 0.7);
+    }
+
+    .kiosk-fullscreen-clock-slide.clock-style-neon-glow .phone-clock-ss-pill {
+      background: rgba(168, 85, 247, 0.18);
+      border-color: rgba(168, 85, 247, 0.5);
+      color: #f0abfc;
+      box-shadow: 0 0 20px rgba(168, 85, 247, 0.35);
+    }
+
+    /* Theme: Flip Card */
+    .kiosk-fullscreen-clock-slide.clock-style-flip-card .phone-clock-stack {
+      gap: 16px;
+    }
+
+    .kiosk-fullscreen-clock-slide.clock-style-flip-card .phone-clock-hh,
+    .kiosk-fullscreen-clock-slide.clock-style-flip-card .phone-clock-mm {
+      background: linear-gradient(180deg, #1e293b 0%, #0f172a 49.5%, #1e293b 50.5%, #0f172a 100%);
+      -webkit-background-clip: border-box;
+      -webkit-text-fill-color: #f8fafc;
+      color: #f8fafc;
+      padding: 18px 36px;
+      border-radius: 26px;
+      border: 2px solid rgba(255, 255, 255, 0.2);
+      box-shadow: 0 18px 40px rgba(15, 23, 42, 0.28);
+      filter: none;
     }
 
     .kiosk-photo-fallback {
@@ -1378,7 +1573,21 @@
     <!-- SLIDE 3+: EXTERNAL LINK SCREENS -->
     <div id="kioskExternalSlidesContainer" style="width: 100%;"></div>
 
-    <footer class="kiosk-footer">
+    <!-- SLIDE 4 (LAST): FULL-SCREEN VERTICAL SMARTPHONE-STYLE CLOCK -->
+    <div id="kioskSlideClock" class="kiosk-slide kiosk-fullscreen-clock-slide hidden">
+      <div class="clock-edit-toolbar" aria-label="เครื่องมือปรับแต่งนาฬิกา">
+        <button type="button" id="openClockStyleFromKioskBtn" class="banner-tool-btn">✎ ปรับแต่งรูปแบบนาฬิกา</button>
+      </div>
+      <div id="phoneClockDate" class="phone-clock-date kiosk-movable" data-pos-key="pos_phone_clock_date"></div>
+      <div id="phoneClockStack" class="phone-clock-stack kiosk-movable" data-pos-key="pos_phone_clock_time">
+        <div id="phoneClockHH" class="phone-clock-hh">00</div>
+        <div class="phone-clock-colon" aria-hidden="true">:</div>
+        <div id="phoneClockMM" class="phone-clock-mm">00</div>
+        <div id="phoneClockSS" class="phone-clock-ss-pill">00</div>
+      </div>
+    </div>
+
+    <footer id="kioskFooter" class="kiosk-footer">
       <div id="clockCard" class="digital-clock-box kiosk-resizable-card kiosk-movable" data-card-key="clock_box" data-pos-key="pos_clock_box" aria-live="off">
         <div id="clockTime" class="digital-clock-time">00:00:00</div>
         <div id="clockDate" class="digital-clock-date"></div>
@@ -1451,6 +1660,7 @@
             <label for="slideIntervalInput">เวลาสลับหน้าจอตู้คีออส (วินาที):</label>
             <input type="number" id="slideIntervalInput" class="form-input" min="3" max="300" value="10">
             <button type="button" id="saveIntervalBtn" class="btn btn-primary btn-sm">บันทึกเวลา</button>
+            <button type="button" id="openClockStyleFromAdminBtn" class="btn btn-secondary btn-sm">ปรับแต่งนาฬิกาใหญ่</button>
           </div>
           <span id="intervalStatusText" style="font-size: 13px; color: var(--muted);">สลับอัตโนมัติทุก 10 วินาที</span>
         </div>
@@ -1672,6 +1882,55 @@
     </div>
   </div>
 
+  <!-- ==================== MODAL: CUSTOMIZE LARGE DIGITAL CLOCK ==================== -->
+  <div id="clockStyleModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="clockStyleModalTitle">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 id="clockStyleModalTitle">ปรับแต่งรูปแบบนาฬิกาดิจิทัลขนาดใหญ่</h3>
+        <button type="button" id="closeClockStyleModalBtn" class="btn btn-ghost" aria-label="ปิด">✕</button>
+      </div>
+      <form id="clockStyleForm" novalidate>
+        <div class="modal-body">
+          <div class="form-group">
+            <label for="clockThemeSelect">ธีม / รูปแบบนาฬิกา</label>
+            <select id="clockThemeSelect" class="form-input">
+              <option value="modern-gradient">ทันสมัย ไล่เฉดสีพาสเทล (ค่าเริ่มต้น)</option>
+              <option value="minimal-dark">มินิมอล สีเข้มสไตล์สมาร์ทโฟน</option>
+              <option value="neon-glow">นีออนเรืองแสง (Neon Glow)</option>
+              <option value="flip-card">การ์ดพับสไตล์ Flip Clock</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="clockLayoutSelect">การจัดวางตัวเลข</label>
+            <select id="clockLayoutSelect" class="form-input">
+              <option value="vertical">แนวตั้ง ซ้อนชั่วโมง–นาที (สไตล์สมาร์ทโฟน)</option>
+              <option value="horizontal">แนวนอน (HH:MM)</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="clockScaleRange">ขนาดตัวเลข (<span id="clockScaleLabel">100%</span>)</label>
+            <input type="range" id="clockScaleRange" min="70" max="130" step="5" value="100" style="width: 100%;">
+          </div>
+          <div style="display: flex; gap: 20px; flex-wrap: wrap;">
+            <label style="display: inline-flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 500; cursor: pointer;">
+              <input type="checkbox" id="clockShowSecondsCheck" checked>
+              แสดงวินาที
+            </label>
+            <label style="display: inline-flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 500; cursor: pointer;">
+              <input type="checkbox" id="clockShowDateCheck" checked>
+              แสดงวันที่ภาษาไทย
+            </label>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" id="resetClockStyleBtn" class="btn btn-ghost" style="margin-right: auto;">คืนค่าเริ่มต้น</button>
+          <button type="button" id="cancelClockStyleModalBtn" class="btn btn-secondary">ยกเลิก</button>
+          <button type="submit" class="btn btn-primary">บันทึก</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <!-- ==================== MODAL: CONFIRM DELETE ==================== -->
   <div id="deleteModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="deleteModalTitle">
     <div class="modal">
@@ -1738,11 +1997,17 @@
       const adminView = document.getElementById('adminView');
       const kioskSlide1 = document.getElementById('kioskSlide1');
       const kioskSlide2 = document.getElementById('kioskSlide2');
+      const kioskSlideClock = document.getElementById('kioskSlideClock');
+      const kioskFooter = document.getElementById('kioskFooter');
       const kioskExternalSlidesContainer = document.getElementById('kioskExternalSlidesContainer');
       const kioskStaffContainer = document.getElementById('kioskStaffContainer');
       const kioskOutstandingContainer = document.getElementById('kioskOutstandingContainer');
       const clockTimeEl = document.getElementById('clockTime');
       const clockDateEl = document.getElementById('clockDate');
+      const phoneClockDateEl = document.getElementById('phoneClockDate');
+      const phoneClockHHEl = document.getElementById('phoneClockHH');
+      const phoneClockMMEl = document.getElementById('phoneClockMM');
+      const phoneClockSSEl = document.getElementById('phoneClockSS');
 
       const calendarTab = document.getElementById('calendarTab');
       const tableTab = document.getElementById('tableTab');
@@ -1891,7 +2156,24 @@
         const bannerFontSize = (raw && typeof raw.bannerFontSize === 'number' && raw.bannerFontSize >= 16 && raw.bannerFontSize <= 96)
           ? Math.round(raw.bannerFontSize)
           : null;
-        return { slideIntervalSec, bannerText, bannerFontSize };
+        const validThemes = ['modern-gradient', 'minimal-dark', 'neon-glow', 'flip-card'];
+        const clockTheme = (raw && validThemes.includes(raw.clockTheme)) ? raw.clockTheme : 'modern-gradient';
+        const clockLayout = (raw && raw.clockLayout === 'horizontal') ? 'horizontal' : 'vertical';
+        const clockScale = (raw && typeof raw.clockScale === 'number' && raw.clockScale >= 70 && raw.clockScale <= 130)
+          ? Math.round(raw.clockScale)
+          : 100;
+        const clockShowSeconds = (raw && typeof raw.clockShowSeconds === 'boolean') ? raw.clockShowSeconds : true;
+        const clockShowDate = (raw && typeof raw.clockShowDate === 'boolean') ? raw.clockShowDate : true;
+        return {
+          slideIntervalSec,
+          bannerText,
+          bannerFontSize,
+          clockTheme,
+          clockLayout,
+          clockScale,
+          clockShowSeconds,
+          clockShowDate
+        };
       }
 
       function loadSettingsState() {
@@ -1962,28 +2244,50 @@
         return raw;
       }
 
+      function isLunchHoldTime(now = new Date()) {
+        return now.getHours() === 12;
+      }
+
       // Digital Clock
       function updateClock() {
         const now = new Date();
         const hh = String(now.getHours()).padStart(2, '0');
         const mm = String(now.getMinutes()).padStart(2, '0');
         const ss = String(now.getSeconds()).padStart(2, '0');
+        const thaiDate = formatThaiDateFull(now);
         clockTimeEl.textContent = `${hh}:${mm}:${ss}`;
-        clockDateEl.textContent = formatThaiDateFull(now);
+        clockDateEl.textContent = thaiDate;
+        phoneClockHHEl.textContent = hh;
+        phoneClockMMEl.textContent = mm;
+        phoneClockSSEl.textContent = ss;
+        phoneClockDateEl.textContent = thaiDate;
+
+        // Hold on Slide 1 during 12:00 - 12:59
+        if (currentView === 'kiosk' && isLayoutLocked && isLunchHoldTime(now) && currentKioskSlide !== 1) {
+          showKioskSlide(1);
+        }
       }
 
       // Kiosk Slide Rotation
       function getTotalKioskSlides() {
-        return 2 + externalScreens.length;
+        return 3 + externalScreens.length;
       }
 
       function showKioskSlide(slideNum) {
-        currentKioskSlide = slideNum;
-        kioskSlide1.classList.toggle('hidden', slideNum !== 1);
-        kioskSlide2.classList.toggle('hidden', slideNum !== 2);
+        const clockSlideNum = getTotalKioskSlides();
+        const safeNum = Math.max(1, Math.min(clockSlideNum, slideNum));
+        currentKioskSlide = safeNum;
+        const isExternalSlide = safeNum >= 3 && safeNum < clockSlideNum;
+
+        kioskSlide1.classList.toggle('hidden', safeNum !== 1);
+        kioskSlide2.classList.toggle('hidden', safeNum !== 2);
+        kioskExternalSlidesContainer.classList.toggle('hidden', !isExternalSlide);
         kioskExternalSlidesContainer.querySelectorAll('.kiosk-external-slide').forEach((el, idx) => {
-          el.classList.toggle('hidden', slideNum !== idx + 3);
+          el.classList.toggle('hidden', safeNum !== idx + 3);
         });
+        kioskSlideClock.classList.toggle('hidden', safeNum !== clockSlideNum);
+        // Hide bottom clock footer on external link screens (so they stretch to bottom) & on full-screen clock slide
+        kioskFooter.classList.toggle('hidden', safeNum >= 3);
       }
 
       function stopSlideRotation() {
@@ -1998,7 +2302,11 @@
         showKioskSlide(1);
         const ms = Math.max(3, settings.slideIntervalSec || 10) * 1000;
         slideTimer = setInterval(() => {
-          if (currentView !== 'kiosk') return;
+          if (currentView !== 'kiosk' || !isLayoutLocked) return;
+          if (isLunchHoldTime()) {
+            if (currentKioskSlide !== 1) showKioskSlide(1);
+            return;
+          }
           const total = getTotalKioskSlides();
           const next = currentKioskSlide >= total ? 1 : currentKioskSlide + 1;
           showKioskSlide(next);
@@ -2116,8 +2424,9 @@
               const startY = e.clientY;
               const startW = rect.width;
               const startH = rect.height;
-              const maxW = Math.min(1200, Math.round(window.innerWidth * 0.94));
-              const maxH = Math.round(window.innerHeight * 0.85);
+              const isExternal = cardKey.startsWith('ext_');
+              const maxW = isExternal ? Math.round(window.innerWidth * 0.98) : Math.min(1200, Math.round(window.innerWidth * 0.94));
+              const maxH = isExternal ? Math.round(window.innerHeight * 0.98) : Math.round(window.innerHeight * 0.85);
               const isCentered = true;
               const multX = isCentered ? 1.5 : 1;
 
@@ -3579,8 +3888,89 @@ function doPost(e) {
         closeBannerEditModal();
       });
 
+      // ==================== LARGE DIGITAL CLOCK STYLE CUSTOMIZATION ====================
+      const clockStyleModal = document.getElementById('clockStyleModal');
+      const clockStyleForm = document.getElementById('clockStyleForm');
+      const clockThemeSelect = document.getElementById('clockThemeSelect');
+      const clockLayoutSelect = document.getElementById('clockLayoutSelect');
+      const clockScaleRange = document.getElementById('clockScaleRange');
+      const clockScaleLabel = document.getElementById('clockScaleLabel');
+      const clockShowSecondsCheck = document.getElementById('clockShowSecondsCheck');
+      const clockShowDateCheck = document.getElementById('clockShowDateCheck');
+      const phoneClockStackEl = document.getElementById('phoneClockStack');
+
+      function applyClockStyleSettings() {
+        kioskSlideClock.classList.remove(
+          'clock-style-modern-gradient',
+          'clock-style-minimal-dark',
+          'clock-style-neon-glow',
+          'clock-style-flip-card',
+          'layout-horizontal'
+        );
+        kioskSlideClock.classList.add(`clock-style-${settings.clockTheme || 'modern-gradient'}`);
+        if (settings.clockLayout === 'horizontal') {
+          kioskSlideClock.classList.add('layout-horizontal');
+        }
+        const scale = (settings.clockScale || 100) / 100;
+        phoneClockStackEl.style.zoom = scale;
+        phoneClockSSEl.classList.toggle('hidden', settings.clockShowSeconds === false);
+        phoneClockDateEl.classList.toggle('hidden', settings.clockShowDate === false);
+      }
+
+      function openClockStyleModal() {
+        clockThemeSelect.value = settings.clockTheme || 'modern-gradient';
+        clockLayoutSelect.value = settings.clockLayout || 'vertical';
+        const scaleVal = settings.clockScale || 100;
+        clockScaleRange.value = scaleVal;
+        clockScaleLabel.textContent = `${scaleVal}%`;
+        clockShowSecondsCheck.checked = settings.clockShowSeconds !== false;
+        clockShowDateCheck.checked = settings.clockShowDate !== false;
+        clockStyleModal.classList.remove('hidden');
+      }
+
+      function closeClockStyleModal() {
+        clockStyleModal.classList.add('hidden');
+      }
+
+      clockScaleRange.addEventListener('input', () => {
+        clockScaleLabel.textContent = `${clockScaleRange.value}%`;
+      });
+
+      document.getElementById('openClockStyleFromKioskBtn').addEventListener('click', (e) => {
+        e.stopPropagation();
+        openClockStyleModal();
+      });
+
+      document.getElementById('openClockStyleFromAdminBtn').addEventListener('click', openClockStyleModal);
+      document.getElementById('closeClockStyleModalBtn').addEventListener('click', closeClockStyleModal);
+      document.getElementById('cancelClockStyleModalBtn').addEventListener('click', closeClockStyleModal);
+
+      document.getElementById('resetClockStyleBtn').addEventListener('click', () => {
+        settings.clockTheme = 'modern-gradient';
+        settings.clockLayout = 'vertical';
+        settings.clockScale = 100;
+        settings.clockShowSeconds = true;
+        settings.clockShowDate = true;
+        applyClockStyleSettings();
+        saveSettingsState();
+        closeClockStyleModal();
+      });
+
+      clockStyleForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        settings.clockTheme = clockThemeSelect.value;
+        settings.clockLayout = clockLayoutSelect.value;
+        settings.clockScale = Math.max(70, Math.min(130, parseInt(clockScaleRange.value, 10) || 100));
+        settings.clockShowSeconds = clockShowSecondsCheck.checked;
+        settings.clockShowDate = clockShowDateCheck.checked;
+        applyClockStyleSettings();
+        saveSettingsState();
+        closeClockStyleModal();
+      });
+
       // Init
       applyBannerSettings();
+      applyClockStyleSettings();
       updateLockUi();
       bindCardResizeHandles(kioskView);
       bindMovableElements(kioskView);
