@@ -1633,6 +1633,8 @@
       const POSITIONS_STORAGE_KEY = 'lunch_kiosk_positions_v1';
       const SHEETS_CONFIG_KEY = 'lunch_kiosk_sheets_config_v1';
       const DEFAULT_SHEET_ID = '13ZpF9zgBBwTArr5Yc7Rw3_j5ef3sjSVDoDJ8oZzjm9g';
+      // วางลิงก์ Google Apps Script Web App URL ที่นี่ (หลัง Deploy แล้ว) เพื่อให้เปิดบน GitHub Pages จากเบราว์เซอร์ไหนก็ซิงก์ข้อมูลและการตั้งค่าทั้งหมดเหมือนกันทุกเครื่อง
+      const https://script.google.com/macros/s/AKfycbx5rfr0axwGjmPk0CjcWOxVAO0gfh02jAnjSAyOi92zzCoTyiaQikKcd8QHrenh8BcP/exec = '';
       const DEFAULT_EXTERNAL_SCREENS = [
         {
           id: 'ext_default_satisfaction',
@@ -1739,10 +1741,23 @@
         return [];
       }
 
+      let isApplyingRemoteSync = false;
+      let autoPushTimer = null;
+
+      function scheduleAutoPushToSheets() {
+        if (isApplyingRemoteSync) return;
+        if (!sheetsConfig || !(sheetsConfig.webAppUrl || '').trim()) return;
+        if (autoPushTimer) clearTimeout(autoPushTimer);
+        autoPushTimer = setTimeout(() => {
+          pushToGoogleSheets(true);
+        }, 700);
+      }
+
       function saveState() {
         try {
           localStorage.setItem(STORAGE_KEY, JSON.stringify(staffList));
         } catch (e) {}
+        scheduleAutoPushToSheets();
       }
 
       function loadOutstandingState() {
@@ -1760,6 +1775,7 @@
         try {
           localStorage.setItem(OUTSTANDING_STORAGE_KEY, JSON.stringify(outstandingList));
         } catch (e) {}
+        scheduleAutoPushToSheets();
       }
 
       function loadExternalScreensState() {
@@ -1777,6 +1793,7 @@
         try {
           localStorage.setItem(EXTERNAL_SCREENS_STORAGE_KEY, JSON.stringify(externalScreens));
         } catch (e) {}
+        scheduleAutoPushToSheets();
       }
 
       function loadCardSizesState() {
@@ -1794,6 +1811,7 @@
         try {
           localStorage.setItem(CARD_SIZES_STORAGE_KEY, JSON.stringify(cardSizes));
         } catch (e) {}
+        scheduleAutoPushToSheets();
       }
 
       function loadSettingsState() {
@@ -1813,6 +1831,7 @@
         try {
           localStorage.setItem(SETTINGS_STORAGE_KEY, JSON.stringify(settings));
         } catch (e) {}
+        scheduleAutoPushToSheets();
       }
 
       // Date helpers
@@ -3083,9 +3102,12 @@
         try {
           localStorage.setItem(POSITIONS_STORAGE_KEY, JSON.stringify(cardPositions));
         } catch (e) {}
+        scheduleAutoPushToSheets();
       }
 
       function loadSheetsConfig() {
+        const params = new URLSearchParams(window.location.search);
+        const querySyncUrl = (params.get('sync') || '').trim();
         try {
           const raw = localStorage.getItem(SHEETS_CONFIG_KEY);
           if (raw) {
@@ -3093,12 +3115,12 @@
             if (parsed && typeof parsed === 'object') {
               return {
                 sheetId: parsed.sheetId || DEFAULT_SHEET_ID,
-                webAppUrl: parsed.webAppUrl || ''
+                webAppUrl: querySyncUrl || parsed.webAppUrl || DEFAULT_WEB_APP_URL
               };
             }
           }
         } catch (e) {}
-        return { sheetId: DEFAULT_SHEET_ID, webAppUrl: '' };
+        return { sheetId: DEFAULT_SHEET_ID, webAppUrl: querySyncUrl || DEFAULT_WEB_APP_URL };
       }
 
       function saveSheetsConfig() {
@@ -3210,14 +3232,19 @@
 
       function applyFullSnapshot(parsed) {
         if (!parsed || typeof parsed !== 'object') return false;
-        if (Array.isArray(parsed.staffList)) { staffList = parsed.staffList; saveState(); }
-        if (Array.isArray(parsed.outstandingList)) { outstandingList = parsed.outstandingList; saveOutstandingState(); }
-        if (Array.isArray(parsed.externalScreens)) { externalScreens = parsed.externalScreens; saveExternalScreensState(); }
-        if (parsed.cardSizes && typeof parsed.cardSizes === 'object') { cardSizes = parsed.cardSizes; saveCardSizesState(); }
-        if (parsed.cardPositions && typeof parsed.cardPositions === 'object') { cardPositions = parsed.cardPositions; savePositionsState(); }
-        if (parsed.settings && typeof parsed.settings.slideIntervalSec === 'number') {
-          settings = { slideIntervalSec: Math.max(3, Math.min(300, Math.round(parsed.settings.slideIntervalSec))) };
-          saveSettingsState();
+        isApplyingRemoteSync = true;
+        try {
+          if (Array.isArray(parsed.staffList)) { staffList = parsed.staffList; saveState(); }
+          if (Array.isArray(parsed.outstandingList)) { outstandingList = parsed.outstandingList; saveOutstandingState(); }
+          if (Array.isArray(parsed.externalScreens)) { externalScreens = parsed.externalScreens; saveExternalScreensState(); }
+          if (parsed.cardSizes && typeof parsed.cardSizes === 'object') { cardSizes = parsed.cardSizes; saveCardSizesState(); }
+          if (parsed.cardPositions && typeof parsed.cardPositions === 'object') { cardPositions = parsed.cardPositions; savePositionsState(); }
+          if (parsed.settings && typeof parsed.settings.slideIntervalSec === 'number') {
+            settings = { slideIntervalSec: Math.max(3, Math.min(300, Math.round(parsed.settings.slideIntervalSec))) };
+            saveSettingsState();
+          }
+        } finally {
+          isApplyingRemoteSync = false;
         }
         return true;
       }
@@ -3265,37 +3292,33 @@ function doPost(e) {
 
       async function pullFromGoogleSheets(silent = false) {
         const url = (sheetsConfig.webAppUrl || '').trim();
-        const sheetId = (sheetsConfig.sheetId || DEFAULT_SHEET_ID).trim();
-        try {
-          let parsed = null;
-          if (url) {
-            const res = await fetch(url);
-            if (!res.ok) throw new Error('HTTP ' + res.status);
-            parsed = await res.json();
-          } else if (sheetId) {
-            const gvizUrl = `about:invalid#zPythonSafez`;
-            const res = await fetch(gvizUrl);
-            if (!res.ok) throw new Error('HTTP ' + res.status);
-            const text = await res.text();
-            const match = text.match(/google\.visualization\.Query\.setResponse\(([\s\S]+)\);?/);
-            if (!match) throw new Error('ไม่พบข้อมูลในชีต kiosk_db');
-            const gviz = JSON.parse(match[1]);
-            const cellVal = gviz?.table?.rows?.[0]?.c?.[0]?.v;
-            if (cellVal) parsed = JSON.parse(cellVal);
+        if (!url) {
+          if (!silent) {
+            sheetsStatusText.classList.add('hidden');
+            sheetsErrorText.textContent = 'กรุณาระบุ Google Apps Script Web App URL ก่อนดึงข้อมูลจาก Google Sheet';
+            sheetsErrorText.classList.remove('hidden');
           }
-          if (parsed && applyFullSnapshot(parsed)) {
+          return;
+        }
+        try {
+          const sep = url.includes('?') ? '&' : '?';
+          const res = await fetch(`${url}${sep}t=${Date.now()}`);
+          if (!res.ok) throw new Error('HTTP ' + res.status);
+          const parsed = await res.json();
+          if (parsed && Object.keys(parsed).length > 0 && applyFullSnapshot(parsed)) {
             if (currentView === 'kiosk') {
               renderKiosk();
               renderKioskOutstanding();
               renderKioskExternalSlides();
               bindCardResizeHandles(kioskView);
               bindMovableElements(kioskView);
+              if (isLayoutLocked) startSlideRotation();
             } else {
               renderAdmin();
             }
             if (!silent) {
               sheetsErrorText.classList.add('hidden');
-              sheetsStatusText.textContent = 'ดึงข้อมูลจาก Google Sheet เรียบร้อยแล้ว';
+              sheetsStatusText.textContent = 'ดึงข้อมูลและการตั้งค่าทั้งหมดจาก Google Sheet เรียบร้อยแล้ว';
               sheetsStatusText.classList.remove('hidden');
             }
           } else if (!silent) {
@@ -3306,7 +3329,7 @@ function doPost(e) {
         } catch (err) {
           if (!silent) {
             sheetsStatusText.classList.add('hidden');
-            sheetsErrorText.textContent = 'ไม่สามารถดึงข้อมูลจาก Google Sheet ได้ กรุณาตรวจสอบ Web App URL หรือสิทธิ์การแชร์ของไฟล์';
+            sheetsErrorText.textContent = 'ไม่สามารถดึงข้อมูลจาก Google Sheet ได้ กรุณาตรวจสอบ Web App URL และสิทธิ์ Anyone';
             sheetsErrorText.classList.remove('hidden');
           }
         }
